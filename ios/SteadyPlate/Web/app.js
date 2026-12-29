@@ -208,7 +208,7 @@ function saveProgram(p, w, tdee, week) { return Store.set('programs', today(), {
 /* ---------- Foods ---------- */
 function vFoods() {
   const l = own().sort((a, b) => a.name.localeCompare(b.name)), sec = (t, x, e) => `<div><h2>${t}</h2>${x.length ? x.map(f => `<button class="ent" data-a="${f.recipe ? 'recipe' : 'food'}" data-id="${f.id}"><span>${esc(f.name)}<br><small>${esc($u(f.ps?.[0]?.[1] || '100 g'))}: ${MAC.map(m => N0(f.per[m[2]] * (f.ps?.[0]?.[0] || 100) / 100) + ' ' + $t(m[1])[0]).join(', ')}</small></span><span class="k">${N0(f.per[0] * (f.ps?.[0]?.[0] || 100) / 100)}</span></button>`).join('') : `<p class="empty">${e}</p>`}</div>`;
-  return `<section class="band stack"><div class="row sp"><h1>${$t('Your foods')}</h1><div class="row"><button class="go" data-a="food">${$t('New food')}</button><button data-a="recipe">${$t('New recipe')}</button></div></div></section><section class="band"><div class="two">${sec($t('Foods'), l.filter(f => !f.recipe), $t('Add packaged foods here from their label.'))}${sec($t('Recipes'), l.filter(f => f.recipe), $t('Combine ingredients once, then log by the serving.'))}</div></section>
+  return `<section class="band stack"><div class="row sp"><h1>${$t('Your foods')}</h1><div class="row"><button class="go" data-a="food">${$t('New food')}</button><button data-a="recipe">${$t('New recipe')}</button><button data-a="receive">${$t('Add shared recipe')}</button></div></div></section><section class="band"><div class="two">${sec($t('Foods'), l.filter(f => !f.recipe), $t('Add packaged foods here from their label.'))}${sec($t('Recipes'), l.filter(f => f.recipe), $t('Combine ingredients once, then log by the serving.'))}</div></section>
 <section class="band"><p class="m">${foods === null ? $t('The built-in food list did not load. Reload the page to try again.') : $t`The built-in list holds ${N0(foods.length)} foods from the USDA National Nutrient Database for Standard Reference, release 28. It is a 2015 reference: for packaged products, trust the label.`}</p></section>`;
 }
 
@@ -238,7 +238,7 @@ const installHint = () => { if (Store.hosted) return `<p style="max-width:56ch">
 const settings = score => { const p = prefs(), c = (t, n, o, v) => `<div class="stack"><h3>${t}</h3>${chips(n, o, v)}</div>`; return c($t('Language'), 'lang', [['en', 'English'], ['de', 'Deutsch']], lang) + c($t('Appearance'), 'theme', [['', $t('Device')], ['light', $t('Light')], ['dark', $t('Dark')]], p.theme || '') + (score ? c($t('Show the score'), 'score', [['', $t('On')], ['off', $t('Off')]], p.score || '') : ''); };
 function vSetup() {
   const p = { goal: 'lose' };
-  return `<section class="band field stack" style="padding-block:44px"><h1>${$t('Set up MacroScore')}</h1><p style="max-width:56ch">${$t('Your first targets come from a standard formula. As you log food and weigh in, they are replaced by what your own data shows.')}</p>${Store.mode === 'local' ? `<p style="max-width:56ch">${$t('Everything you enter stays on this device. There is no account and nothing is uploaded.')}</p>${installHint()}` : ''}</section><section class="band"><div class="grid sets">${settings()}</div></section>
+  return `<section class="band field stack" style="padding-block:44px"><h1>${$t('Set up MacroScore')}</h1><p style="max-width:56ch">${$t('Your first targets come from a standard formula. As you log food and weigh in, they are replaced by what your own data shows.')}</p>${Store.mode === 'local' ? `<p style="max-width:56ch">${$t('Everything you enter stays on this device. There is no account and nothing is uploaded.')}</p>${installHint()}` : ''}${giftBox()}</section><section class="band"><div class="grid sets">${settings()}</div></section>
 <section class="band" style="padding-top:26px">${braveNote()}<form id="sform" class="two"><div class="stack" style="align-content:start"><h2>${$t('About you')}</h2>${bodyFields(p)}<label>${$t('Known expenditure, kcal a day (optional)')}<input id="known" ${CALC}></label></div><div class="stack" style="align-content:start"><h2>${$t('Your goal')}</h2>${goalFields(p)}<p class="err" id="serr" role="alert"></p><button class="go">${$t('Calculate my targets')}</button><small>${$t('Estimates only, not medical advice. If you are pregnant, have a medical condition or a history of disordered eating, please speak to a professional first.')}</small></div></form><div class="row" style="margin-top:20px"><label>${$t('Or restore a backup')}<input type="file" id="restore" accept=".json,application/json"></label></div>${pasteBox()}</section>`;
 }
 function vProfile() {
@@ -313,10 +313,10 @@ D.food = a => { const f = a.id ? byId(a.id) : a.draft || null, g = a.g || f?.ps?
 /* Reads the form into a.x. False when the portion size is missing. */
 function readFood() { const a = st.dlg.args, g = num($('#fg').value), base = a.basis === 'p' ? g : 100; if (!(g > 0)) { $('#ferr').textContent = $t('Enter the portion size in grams or millilitres.'); return false; }
   a.g = g; a.nm = $('#fn').value.trim(); a.sn = $('#fs').value.trim(); NUT.forEach((_, i) => { const v = $('#f' + i).value.trim(); if (v !== a.shown[i] || base !== a.base) a.x[i] = v ? Math.max(0, num(v)) / base * 100 : null; a.shown[i] = v; }); a.base = base; return true; }
-D.recipe = a => { a.r ||= a.id ? JSON.parse(JSON.stringify(byId(a.id).recipe)) : { name: '', servings: 1, cooked: null, items: [] }; const r = a.r, c = recipeCalc(r), s = c.ps[0][0]; return head(a.id ? $t('Edit recipe') : $t('New recipe')) + `<form id="rf" class="db"><label>${$t('Name')}<input id="rn" value="${esc(r.name)}"></label><div class="grid"><label>${$t('Servings')}<input id="rs" ${CALC} value="${I(r.servings)}"></label><label>${$t('Cooked weight, g (optional)')}<input id="rc" ${CALC} value="${I(r.cooked || '')}" placeholder="${N0(r.items.reduce((q, i) => q + i.g, 0))}"></label></div><h3>${$t('Per serving')}</h3><div id="rl">${live(scale(c.per, r.items.length ? s : 0))}</div><div>${r.items.map((x, i) => `<div class="rowx"><div class="ent"><span>${esc(x.name)}<br><small>${esc($u(x.u))}</small></span><span class="k">${N0(x.n[0])}</span></div><button type="button" class="ic" data-a="rmitem" data-i="${i}" aria-label="${$t`Remove ${esc(x.name)}`}">×</button></div>`).join('') || `<p class="empty">${$t('No ingredients yet.')}</p>`}</div><button type="button" data-a="additem">${$t('Add ingredient')}</button><p class="err" id="rerr" role="alert"></p><button class="go">${$t('Save recipe')}</button>${a.id ? `<button type="button" class="del" data-a="delfood">${$t('Delete recipe')}</button>` : ''}</form>`; };
+D.recipe = a => { a.r ||= a.id ? JSON.parse(JSON.stringify(byId(a.id).recipe)) : { name: '', servings: 1, cooked: null, items: [] }; const r = a.r, c = recipeCalc(r), s = c.ps[0][0]; return head(a.id ? $t('Edit recipe') : $t('New recipe')) + `<form id="rf" class="db"><label>${$t('Name')}<input id="rn" value="${esc(r.name)}"></label><div class="grid"><label>${$t('Servings')}<input id="rs" ${CALC} value="${I(r.servings)}"></label><label>${$t('Cooked weight, g (optional)')}<input id="rc" ${CALC} value="${I(r.cooked || '')}" placeholder="${N0(r.items.reduce((q, i) => q + i.g, 0))}"></label></div><h3>${$t('Per serving')}</h3><div id="rl">${live(scale(c.per, r.items.length ? s : 0))}</div><div>${r.items.map((x, i) => `<div class="rowx"><div class="ent"><span>${esc(x.name)}<br><small>${esc($u(x.u))}</small></span><span class="k">${N0(x.n[0])}</span></div><button type="button" class="ic" data-a="rmitem" data-i="${i}" aria-label="${$t`Remove ${esc(x.name)}`}">×</button></div>`).join('') || `<p class="empty">${$t('No ingredients yet.')}</p>`}</div><button type="button" data-a="additem">${$t('Add ingredient')}</button><p class="err" id="rerr" role="alert"></p><button class="go">${$t('Save recipe')}</button>${a.id ? `<button type="button" data-a="share">${$t('Share recipe')}</button><button type="button" class="del" data-a="delfood">${$t('Delete recipe')}</button>` : ''}</form>`; };
 const readR = () => { const r = st.dlg.args.r; r.name = $('#rn').value.trim(); r.servings = Math.max(.1, num($('#rs').value) || 1); r.cooked = num($('#rc').value) || null; return r; };
 D.manual = () => { const w = programs().at(-1).week; return head($t('Set targets by hand')) + `<form id="mf" class="db"><p>${$t('Enter grams for each day. Calories follow from the macros.')}</p><table><thead><tr><th>${$t('Day')}</th><th>${$t('Protein')}</th><th>${$t('Carbs')}</th><th>${$t('Fat')}</th></tr></thead><tbody>${WD.map(d => `<tr><td>${wd(d)}</td>${MAC.map(m => `<td><input id="m${d}${m[0]}" aria-label="${wd(d)} ${$t(m[1])}" ${CALC} value="${w[d][m[0]]}"></td>`).join('')}</tr>`).join('')}</tbody></table><p class="err" id="merr" role="alert"></p><button class="go">${$t('Use these targets')}</button>${P().manual ? `<button type="button" data-a="coached">${$t('Return to coached targets')}</button>` : ''}</form>`; };
-D.scan = a => head($t('Scan a barcode'), true) + `<div class="db">${Store.hosted ? '' : `<div class="cam" id="cam"><button class="go" data-a="camera">${$t('Start camera')}</button></div>`}<p id="cmsg" role="status">${Store.hosted ? $t('Take a photo that is filled by the barcode.') : $t('Hold the barcode inside the frame.')}</p><label>${Store.hosted ? $t('Photo of the barcode') : $t('Or use a photo of the barcode')}<input type="file" id="cimg" accept="image/*"></label><form id="cform" class="row"><label class="grow">${$t('Or type the number')}<input id="cnum" inputmode="numeric" autocomplete="off"></label><button style="align-self:end">${$t('Look up')}</button></form><small>${Store.hosted ? $t('Barcodes are read on this device. Nothing is looked up online: enter a new product once from its label, and the next scan finds it.') : $t('Barcodes are read on this device. For a new product, only the number is sent to Open Food Facts.')}</small></div>`;
+D.scan = a => head(a.shared ? $t('Scan a recipe') : $t('Scan a barcode'), true) + `<div class="db">${Store.hosted ? '' : `<div class="cam" id="cam"><button class="go" data-a="camera">${$t('Start camera')}</button></div>`}<p id="cmsg" role="status">${a.shared ? $t('Hold the whole QR code inside the frame.') : Store.hosted ? $t('Take a photo that is filled by the barcode.') : $t('Hold the barcode inside the frame.')}</p><label>${a.shared ? $t('Or use a photo of the QR code') : Store.hosted ? $t('Photo of the barcode') : $t('Or use a photo of the barcode')}<input type="file" id="cimg" accept="image/*"></label>${a.shared ? '' : `<form id="cform" class="row"><label class="grow">${$t('Or type the number')}<input id="cnum" inputmode="numeric" autocomplete="off"></label><button style="align-self:end">${$t('Look up')}</button></form><small>${Store.hosted ? $t('Barcodes are read on this device. Nothing is looked up online: enter a new product once from its label, and the next scan finds it.') : $t('Barcodes are read on this device. For a new product, only the number is sent to Open Food Facts.')}</small>`}</div>`;
 D.export = () => head($t('Export a backup')) + `<form id="xform" class="db"><p>${$t('The file holds your whole diary: profile, weights, meals, foods and targets. Keep it somewhere safe, such as your own files or cloud storage.')}</p>${canLock() ? `<label>${$t('Password (recommended)')}<input id="xp" type="password" autocomplete="new-password"></label><label>${$t('Repeat the password')}<input id="xq" type="password" autocomplete="new-password"></label><p class="m">${$t('With a password the file is encrypted. A forgotten password cannot be recovered. Without one, anyone who gets the file can read it.')}</p>` : `<p class="m">${$t('Anyone who gets this file can read it.')}</p>`}<p class="err" id="xerr" role="alert"></p>${!Store.hosted || downloads ? `<button class="go" value="file">${$t('Export as a file')}</button>` : ''}<button ${Store.hosted && !downloads ? 'class="go"' : ''} value="text">${$t('Export as text to copy')}</button></form>`;
 D.text = a => head(a.csv ? $t('Copy your daily CSV') : $t('Copy your backup')) + `<div class="db"><p>${a.csv ? $t('Paste it into a spreadsheet.') : $t('Copy the text and paste it into a note you keep. To restore, paste it on the Profile or setup screen.')}</p><textarea id="tx" readonly style="min-height:220px;font-size:13px">${esc(a.text)}</textarea><p class="err" id="terr" role="alert"></p><button class="go" data-a="copytext">${$t('Copy all text')}</button></div>`;
 D.unlock = () => head($t('Password needed')) + `<form id="uform" class="db"><p>${$t('This backup is encrypted. Enter the password it was exported with.')}</p><label>${$t('Password')}<input id="up" type="password" autocomplete="off"></label><p class="err" id="uerr" role="alert"></p><button class="go">${$t('Open backup')}</button></form>`;
@@ -324,6 +324,23 @@ D.erase = () => head($t('Erase everything?')) + `<div class="db"><p>${$t`This re
 D.wipe = a => head($t('Restore this backup?')) + `<div class="db"><p>${$t`It holds ${Object.keys(a.b.days).length} days, ${Object.keys(a.b.foods).length} foods and recipes. Days that exist in both are replaced by the backup.`}</p><button class="go" data-a="dorestore">${$t('Restore')}</button><button data-a="close">${$t('Cancel')}</button></div>`;
 
 const KEY = ['kcal', 'protein', 'carbs', 'fat', 'fibre', 'sugar', 'saturatedFat', 'sodium', 'potassium', 'calcium', 'iron', 'vitaminC', 'vitaminD'];
+
+/* ---------- shared recipes ---------- */
+const inSafari = !native && /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
+D.share = a => head($t('Share recipe'), true) + `<div class="db"><h3>${esc(a.r.name)}</h3>${navigator.share ? `<button class="go" data-a="sendlink">${$t('Send link')}</button>` : ''}<button data-a="copylink"${navigator.share ? '' : ' class="go"'}>${$t('Copy link')}</button><p class="m">${$t('The recipe is inside the link. Anyone who has the link can read it. Nothing else from your diary is included.')}</p><h3>${$t('Or show this QR code')}</h3><div id="qr" role="img" aria-label="${$t('QR code with this recipe')}"></div><p class="m" id="qrm">${$t('In MacroScore on the other phone: Foods, Add shared recipe, Scan QR code.')}</p></div>`;
+D.share.after = async a => { $('#toast').className = ''; // a message must not cover the code
+  a.link ||= await Share.link(a.r); let q = null; try { q = await Share.qr(a.link); } catch { } if (st.dlg?.args !== a) return; if (q) $('#qr').innerHTML = q; else { $('#qr').remove(); $('#qrm').textContent = $t('This recipe is too long for a QR code. Please use the link.'); } };
+D.receive = () => head($t('Add shared recipe')) + `<div class="db"><form id="rcv" class="stack"><label>${$t('Paste the link you received')}<textarea id="rlink" autocomplete="off" autocapitalize="off" spellcheck="false" style="min-height:96px"></textarea></label><p class="err" id="rcverr" role="alert"></p><button class="go">${$t('Show recipe')}</button></form><button data-a="scan">${$t('Scan QR code')}</button></div>`;
+D.shared = a => { const r = a.r, c = recipeCalc(r); return head($t('Shared recipe')) + `<div class="db"><h3>${esc(r.name)}</h3><p class="m">${$t('Servings')}: ${N1(r.servings)}</p><h3>${$t('Per serving')}</h3>${live(scale(c.per, c.ps[0][0]))}<div>${r.items.map(x => `<div class="ent"><span>${esc(x.name)}<br><small>${esc($u(x.u))}</small></span><span class="k">${N0(x.n[0])}</span></div>`).join('')}</div><button class="go" data-a="saveshared">${$t('Save recipe')}</button>${inSafari ? `<div class="box stack"><p>${$t('Do you use MacroScore from your Home Screen? It has its own diary. Copy this recipe and add it there under Foods, Add shared recipe.')}</p><button data-a="copylink">${$t('Copy recipe')}</button></div>` : ''}</div>`; };
+/* Opens a recipe from a link, a message or a QR code. Nothing is saved before the preview is confirmed. */
+async function receive(text) {
+  let r; try { const c = Share.find(text); if (!c) throw 0; r = await Share.read(c); }
+  catch { const m = $t('No recipe was found in this link. It may be incomplete: please ask for it again.'); if ($('#rcverr')) $('#rcverr').textContent = m; else toast(m); return; }
+  if (P()) open('shared', { r }); else { st.gift = r; render(true); }
+}
+function fromAddress() { if (!location.hash.startsWith('#r=')) return null; const t = location.hash; history.replaceState(null, '', location.pathname + location.search); return t; }
+const giftBox = () => st.gift ? `<div class="box stack" style="color:var(--ink);margin-top:8px"><h2>${$t`Recipe for you: ${esc(st.gift.name)}`}</h2><p>${$t('Set up MacroScore below, and the recipe opens afterwards.')}${inSafari ? ' ' + $t('If you already use MacroScore from your Home Screen, copy the recipe and add it there under Foods, Add shared recipe.') : ''}</p>${inSafari ? `<button data-a="copylink">${$t('Copy recipe')}</button>` : ''}</div>` : '';
+async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch { const x = document.createElement('textarea'); x.value = t; x.readOnly = true; x.style.cssText = 'position:fixed;top:0;opacity:0'; (dlg.open ? dlg : document.body).append(x); x.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } x.remove(); return ok; } }
 
 /* ---------- barcodes ---------- */
 function fromProduct(p, code) { // Open Food Facts lists grams per 100 g
@@ -335,13 +352,13 @@ function fromProduct(p, code) { // Open Food Facts lists grams per 100 g
 }
 async function scan() {
   const a = st.dlg.args;
-  if (!native) { open('scan', { q: a.q, recipe: a.recipe }); return Store.hosted ? 0 : camera(); }
+  if (!native) { open('scan', { q: a.q, recipe: a.recipe, shared: a.shared }); return Store.hosted ? 0 : camera(); }
   let code; try { code = await native.postMessage({ op: 'scan', lang }); } catch (e) { return toast(String(e?.message || e)); }
   if (code && st.dlg?.args === a) found(code);
 }
 async function camera() {
-  const a = st.dlg.args, box = $('#cam'); box.className = 'cam on'; box.innerHTML = '<video id="vid" playsinline muted></video>'; $('#cmsg').textContent = $t('Hold the barcode inside the frame.');
-  try { const c = await Barcode.live($('#vid')); if (c && st.dlg?.args === a) found(c); }
+  const a = st.dlg.args, box = $('#cam'); box.className = 'cam on'; box.innerHTML = '<video id="vid" playsinline muted></video>'; $('#cmsg').textContent = a.shared ? $t('Hold the whole QR code inside the frame.') : $t('Hold the barcode inside the frame.');
+  try { const c = await Barcode.live($('#vid'), !a.recipe && Share.find); if (c && st.dlg?.args === a) found(c); }
   catch (e) {
     Barcode.stop(); if (!box.isConnected) return; box.className = 'cam'; box.innerHTML = `<button class="go" data-a="camera">${$t('Start camera')}</button>`;
     $('#cmsg').textContent = e?.name === 'NotAllowedError' ? $t('The live camera is not available here. If you just allowed it, start it again. Otherwise take a photo of the barcode below.') : e?.name === 'NotFoundError' ? $t('No camera was found. Use a photo or type the number.') : $t('The scanner did not start. Use a photo or type the number.');
@@ -354,6 +371,7 @@ async function product(code) {
   if (r.status === 404) return null; if (!r.ok) throw new Error('lookup'); return (await r.json()).product;
 }
 async function found(code) {
+  if (Share.find(code) && !st.dlg.args.recipe) return receive(code); if (!/^\d{6,14}$/.test(code)) return toast($t('This is neither a product barcode nor a MacroScore recipe.'));
   const a = st.dlg.args, mine = own().find(f => Barcode.same(f.code, code));
   if (mine) return open('portion', { food: { id: mine.id, name: mine.name, per: mine.per, ps: mine.ps }, recipe: a.recipe, scan: true });
   const label = $t('Enter the label once, and the next scan will find it.');
@@ -365,7 +383,7 @@ async function found(code) {
   }
   if (st.dlg?.args !== a) return; $('#toast').className = ''; open('food', { back: true, recipe: a.recipe, code, draft: f, note });
 }
-async function codePhoto(file) { const a = st.dlg.args, m = $('#cmsg'); Barcode.stop(); m.textContent = $t('Reading the photo…'); let c = null; try { c = await Barcode.photo(file); } catch { } if (st.dlg?.args !== a) return; if (c) return found(c); m.textContent = $t('No barcode could be read. Fill the photo with the barcode, in good light, or type the number.'); }
+async function codePhoto(file) { const a = st.dlg.args, m = $('#cmsg'); Barcode.stop(); m.textContent = $t('Reading the photo…'); let c = null; try { c = await Barcode.photo(file, !a.recipe && Share.find); } catch { } if (st.dlg?.args !== a) return; if (c) return found(c); m.textContent = a.shared ? $t('No recipe could be read. Show the whole QR code, sharp and in good light, or ask for the link.') : $t('No barcode could be read. Fill the photo with the barcode, in good light, or type the number.'); }
 
 /* ---------- backup ---------- */
 async function backup() { const d = await Store.all(); return JSON.stringify({ app: 'steady-plate', version: 1, saved: new Date().toISOString(), profile: d.me.profile, days: d.days, foods: d.foods, programs: d.programs }); }
@@ -392,12 +410,17 @@ function readBackup(text) {
 const del = a => { const { id } = a, d = a.date, e = day(d)?.entries[id]; Store.patchDay(d, { entries: { [id]: null } }); close(); toast($t`Deleted ${e.name}`, () => Store.patchDay(d, { entries: { [id]: e } })); };
 function saveFood(id, f) { return Store.set('foods', id, f); }
 const act = {
+  share: () => { const a = st.dlg.args, r = readR(); if (!r.name) return $('#rerr').textContent = $t('Give the recipe a name.'); if (!r.items.length) return $('#rerr').textContent = $t('Add at least one ingredient.'); open('share', { r, from: a }); },
+  sendlink: async () => { const a = st.dlg.args; if (!a.link) return; try { await navigator.share({ title: a.r.name, url: a.link }); } catch (e) { if (e.name !== 'AbortError') toast($t('Sending did not work. Please copy the link.')); } },
+  copylink: async () => { const a = st.dlg?.args, t = a?.link || await Share.link(a?.r || st.gift); toast(await copy(t) ? $t('Link copied') : $t('The browser refused to copy the link.')); },
+  receive: () => open('receive', { shared: true }),
+  saveshared: () => { const r = st.dlg.args.r, c = recipeCalc(r); if (own().some(f => f.recipe && Share.same(f.recipe, r))) { close(); return toast($t('You already have this recipe')); } saveFood(uid(), { name: r.name, per: c.per, ps: c.ps, recipe: r }); close(); location.hash = 'foods'; toast($t('Recipe saved')); },
   scan, camera, seen: b => { Store.set('me', 'prefs', { ...prefs(), seen: b.dataset.d }); render(true); },
   braveok: () => { Store.set('me', 'brave', { ok: today() }); render(true); },
   goto: b => { st.date = b.dataset.d; render(true); }, nav: b => location.hash = b.dataset.v, add: () => open('add'), close, copy: () => open('copy'), manual: () => open('manual'),
   undo: () => { undoFn?.(); undoFn = null; $('#toast').className = ''; },
   tab: b => open('add', { ...st.dlg.args, tab: b.dataset.t }),
-  back: () => { const a = st.dlg.args; if (a.id && st.dlg.name === 'portion') return close(); if (st.dlg.name === 'add' && a.recipe) return open('recipe', a.recipe); open('add', { tab: 'search', q: a.q, recipe: a.recipe }); },
+  back: () => { const a = st.dlg.args; if (st.dlg.name === 'share') return open('recipe', a.from); if (a.shared) return open('receive', { shared: true }); if (a.id && st.dlg.name === 'portion') return close(); if (st.dlg.name === 'add' && a.recipe) return open('recipe', a.recipe); open('add', { tab: 'search', q: a.q, recipe: a.recipe }); },
   pick: b => { const f = $('#res').list[b.dataset.i], a = st.dlg.args; open('portion', { food: { id: f.id, name: f.name, per: f.per, ps: f.ps }, q: a.q, recipe: a.recipe }); },
   recent: b => { const e = $('#res').list[b.dataset.i], a = st.dlg.args; open('portion', { ...fromEntry(e), recipe: a.recipe }); },
   again: b => { const e = $('#res').list[b.dataset.i], r = st.dlg.args.recipe, x = { name: e.name, g: e.g, u: e.u, n: [...e.n], ...(e.ref ? { ref: e.ref } : {}) }; if (r) { r.r.items.push(x); return open('recipe', r); } addEntries([x]); },
@@ -423,6 +446,7 @@ document.addEventListener('submit', e => { e.preventDefault(); submit[e.target.i
 const fail = (id, e) => { if (typeof e !== 'string') throw e; $(id).textContent = e; };
 const backedUp = () => Store.set('me', 'backup', { at: today() });
 const submit = {
+  rcv() { receive($('#rlink').value); },
   bform() { const t = $('#btext').value.trim(); if (t) readBackup(t); },
   wform() { const v = $('#wt').value.trim(), w = toKg(num(v)); if (v && !(w >= 30 && w <= 350)) return toast($t('Please check that weight.')); const d = st.date, old = day(d)?.weight ?? null; document.activeElement.blur(); Store.patchDay(d, { weight: v ? w : null }); toast(v ? $t('Weight saved') : $t('Weight removed'), () => Store.patchDay(d, { weight: old })); },
   pf() { liveP(); const a = st.dlg.args; if (!(a.g > 0)) return $('#amt').focus(); const u = a.units[a.pi], g = Math.round(a.g * 10) / 10, e = { name: a.food.name, g, u: u[1] === 'g' || u[1] === 'oz' ? `${a.amt} ${u[1]}` : `${a.amt} × ${u[1]}`, n: scale(a.food.per, a.g), ...(a.food.id ? { ref: a.food.id } : {}) };
@@ -443,7 +467,7 @@ const submit = {
     Store.set('me', 'profile', p); if (body && !p.manual) { const l = last(); saveProgram(p, l.trend, l.tdee); } render(true); const now = avgOf(programs().at(-1).week);
     toast(body && p.manual ? $t('Profile saved. The targets you set by hand stay the same.') : N0(now) !== N0(was) ? $t`Profile saved. Average daily target: ${N0(was)} → ${N0(now)} kcal` : $t('Profile saved')); } catch (e) { fail('#perr', e); } },
   async sform() { try { st.unit = val('unit'); const b = readBody({}), p = { ...b, ...readGoalAs(b), start: today(), highDays: [], boost: 0, manual: false }, k = num($('#known').value); if (k) { if (k < 1000 || k > 6000) throw $t('Known expenditure should be between 1,000 and 6,000 kcal, or left empty.'); p.knownTdee = k; } st.date = today(); location.hash = 'today'; Store.mode === 'local' && Store.keep(); const e = k || E.formulaTdee(p, p.kg, today());
-    saveProgram(p, p.kg, e); Store.patchDay(today(), { weight: p.kg }); await Store.set('me', 'profile', p); render(true); toast($t`Your starting target is ${N0(avgOf(programs().at(-1).week))} kcal a day`); } catch (e) { fail('#serr', e); } }
+    saveProgram(p, p.kg, e); Store.patchDay(today(), { weight: p.kg }); await Store.set('me', 'profile', p); render(true); if (st.gift) { open('shared', { r: st.gift }); st.gift = null; } toast($t`Your starting target is ${N0(avgOf(programs().at(-1).week))} kcal a day`); } catch (e) { fail('#serr', e); } }
 };
 const readGoalAs = b => { const o = Store.data.me; Store.data.me = { profile: b }; try { return readGoal({ ...b, kgNow: b.kg }); } finally { Store.data.me = o; } };
 document.addEventListener('input', e => { const i = e.target.id; if (i === 'q') results(); if (i === 'amt' || i === 'unit') liveP(); if ((i === 'rs' || i === 'rc') && st.dlg) { const r = readR(), c = recipeCalc(r); $('#rl').innerHTML = live(scale(c.per, r.items.length ? c.ps[0][0] : 0)); } if (e.target === padFor) padNow(); snap(); });
@@ -471,7 +495,7 @@ function render(force) {
 }
 view.addEventListener('input', e => { const f = e.target.closest('#gform,#pform,#sform'); if (f) f.dataset.touched = 1; });
 document.addEventListener('focusout', () => setTimeout(() => dirty && render()));
-addEventListener('hashchange', () => render(true));
+addEventListener('hashchange', () => { const t = fromAddress(); render(true); if (t && st.ready) receive(t); });
 let lastDay = today(); setInterval(() => { const t = today(); if (t !== lastDay) { if (st.date === lastDay && !dlg.open) st.date = t; lastDay = t; render(); } }, 30000);
 
 /* keep the screen and typed text through a page update */
@@ -485,11 +509,11 @@ function restore() {
   try { if (d.dlg) open(d.dlg.name, d.dlg.args); if (d.touched || d.dlg) refill(d.touched, d.f, d.r); if (d.dlg?.name === 'portion') liveP(); if (d.dlg?.name === 'add' && $('#q')) results(); } catch { close(); }
 }
 async function start(data) {
-  kept = data; try { applyPrefs(JSON.parse(localStorage.getItem('macroscore.ui')) || {}); } catch { applyPrefs({}); } $('#loadmsg').textContent = $t('Opening your diary…');
+  kept = data; const gift = fromAddress(); try { applyPrefs(JSON.parse(localStorage.getItem('macroscore.ui')) || {}); } catch { applyPrefs({}); } $('#loadmsg').textContent = $t('Opening your diary…');
   try { brave = !!await navigator.brave?.isBrave?.(); } catch { }
   Store.init({
     since: SINCE,
-    onChange(first) { applyPrefs(); if (first && !st.ready) { st.ready = true; render(true); restore(); } else render(first); },
+    onChange(first) { applyPrefs(); if (first && !st.ready) { st.ready = true; render(true); restore(); if (gift) receive(gift); } else render(first); },
     onError(e) {
       const msg = { native_read: $t('Your saved diary could not be read. Nothing was changed. Close the app and open it again.'), local_read: $t('This browser does not allow storage here. Private browsing can cause this: open the page in a normal window.'), local_full: $t('This device refused to save that change. Export a backup now.'), write: $t('That change was not saved. Please try again.') }[e.code] || $t('Something went wrong. Please reload the page.');
       if (st.ready) toast(msg); else { const m = $('#loadmsg'); if (m) m.textContent = msg; }

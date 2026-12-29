@@ -70,3 +70,6 @@ dialog{height:min(780px,94vh);border-radius:16px;margin:auto}#toast{bottom:24px}
 #pad svg{display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #pad.mini{background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 10px;pointer-events:none}#pad.mini output{font-size:16px;padding:0}#pad[hidden]{display:none}
 .padon body,.padon .db{padding-bottom:calc(330px + env(safe-area-inset-bottom,0px))}.padon #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px))}
+/* shared recipes */
+#qr{max-width:380px;width:100%;aspect-ratio:1;margin:auto;border-radius:12px;overflow:hidden;background:#fff}#qr svg{display:block;width:100%}
+.box button[data-a=copylink]{background:light-dark(#fff,#37393e);color:var(--ink);border:1px solid light-dark(#c9cbcf,#55585e)}

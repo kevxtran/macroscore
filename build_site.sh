@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 rm -rf site; mkdir site
-cp app.js i18n.js engine.js store.js charts.js barcode.js zxing.js zxing-LICENSE.txt foods.json fonts/* icons/* site/
+cp app.js i18n.js engine.js store.js charts.js barcode.js share.js zxing.js zxing-LICENSE.txt foods.json fonts/* icons/* site/
 cat style.css bundled.css > site/style.css
 CSP="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://world.openfoodfacts.org; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'"
 sed -e '/fonts.googleapis.com/d' -e '/claude:search/d' -e 's/initial-scale=1"/initial-scale=1,viewport-fit=cover"/' \

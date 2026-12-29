@@ -1,7 +1,7 @@
 /* Shares a recipe as a link. The recipe itself is in the part after "#", which browsers never send to the server. */
 (function () {
   'use strict';
-  const HOME = 'https://kevxtran.github.io/macroscore/', MAX_LINK = 30000, MAX_TEXT = 200000, QR_LIMIT = 1300, NUTS = 13;
+  const HOME = 'https://kevxtran.github.io/macroscore/', MAX_LINK = 30000, MAX_TEXT = 200000, QR_LIMIT = 1100, NUTS = 13;
   const base = () => location.protocol === 'https:' && !window.claude || location.hostname === 'localhost' ? location.origin + location.pathname : HOME;
   const fit = v => +(+v || 0).toPrecision(4), clamp = (v, lo, hi) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo, str = (v, n) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '';
   /* Only what the recipe needs: no ids, dates or anything else from the diary. */

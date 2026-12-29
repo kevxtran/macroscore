@@ -32,8 +32,10 @@ console.log('ok');
 {
   const E = globalThis.Engine, A = (c, m) => { if (!c) { console.error('FAIL ' + m); process.exit(1); } };
   const g = { k: 2000, p: 140, c: 210, f: 67 }, at = q => E.score([2000 * q, 140 * q, 210 * q, 67 * q], g).total;
-  A(at(1) === 100, 'on target is 100'); A(at(.96) === 100 && at(1.04) === 100, 'small deviations are free'); A(at(0) === 0, 'nothing eaten is 0');
-  for (const q of [.1, .3, .5, .7]) A(Math.abs(at(1 - q) - at(1 + q)) <= 1, 'too little costs the same as too much: ' + q);
+  A(at(1) === 100, 'on target is 100'); A(at(.96) === 100, 'a small shortfall is free'); A(at(1.04) < 100 && at(1.04) >= 94, 'a small excess costs a few points: ' + at(1.04)); A(at(0) === 0, 'nothing eaten is 0');
+  for (const q of [.1, .3, .5, .7]) A(Math.abs(at(1 - q) - at(1 + q)) <= 11, 'too little costs about as much as too much: ' + q);
+  for (let q = 1.02; q < 2.2; q += .02) A(at(q) <= at(q - .02) && at(q) < 100, 'falls with every excess');
+  A(E.score([2000, 140, 220, 67], g).parts.map(x => x.over + ':' + (x.max - x.pts)).join() === 'false:0,false:0,true:1,false:0', 'only the exceeded target loses points');
   for (let q = .02; q < .9; q += .02) A(at(q) >= at(q - .02), 'rises towards the target');
   for (const t of [{ k: 1500, p: 100, c: 0, f: 122 }, { k: 1800, p: 130, c: 25, f: 131 }]) A(E.score([t.k, t.p, t.c, t.f], t).total === 100, 'very low carb targets reach 100');
   const day = (k, status) => ({ status, entries: { a: { n: [2000 * k, 140 * k, 210 * k, 67 * k] } } });

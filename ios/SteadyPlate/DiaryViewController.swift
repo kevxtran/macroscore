@@ -6,16 +6,14 @@ final class DiaryViewController: UIViewController {
     private let files = DiaryFiles()
     private var web: WKWebView!
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    override var preferredStatusBarStyle: UIStatusBarStyle { .default }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        let green = UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(red: 15 / 255, green: 42 / 255, blue: 32 / 255, alpha: 1)
-                : UIColor(red: 20 / 255, green: 56 / 255, blue: 43 / 255, alpha: 1)
+        let page = UIColor { traits in // the page background in style.css
+            traits.userInterfaceStyle == .dark ? UIColor(red: 22 / 255, green: 23 / 255, blue: 25 / 255, alpha: 1) : .white
         }
-        view.backgroundColor = green
+        view.backgroundColor = page
 
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(WebFiles(), forURLScheme: WebFiles.scheme)
@@ -23,8 +21,8 @@ final class DiaryViewController: UIViewController {
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.isOpaque = false
-        web.backgroundColor = green
-        web.scrollView.backgroundColor = green
+        web.backgroundColor = page
+        web.scrollView.backgroundColor = page
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.bounces = false
         web.scrollView.keyboardDismissMode = .interactive

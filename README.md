@@ -11,7 +11,7 @@ A private macro tracker. Each person's diary stays in their own browser or insta
 Source: `app.js` (screens), `engine.js` (expenditure, trend and target maths), `store.js`, `charts.js`, `barcode.js`, `share.js` (recipes in links and QR codes), `backup.js` (checks backups before they are restored), `foods.json` (USDA SR28, public domain, made by `build_foods.py`). `i18n.js` holds the German text, German names of common foods and German search words; the key is the English text in `app.js`. Internal names (`steady-plate` in the database and in backups, `SteadyPlate` in the iPhone project) are kept on purpose, so that existing diaries and backups keep working. Test the maths with `node engine.test.js`.
 
 ## Score
-`Engine.score` gives up to 100 points a day: calories 40, protein 30, carbs 15, fat 15. Too little costs the same as too much. A week is the average of its best five days, and finished weeks add up to levels. Partly logged, fasting and empty days are not scored. The score is always worked out from the diary and never stored.
+`Engine.score` gives up to 100 points a day: calories 40, protein 30, carbs 15, fat 15. Every excess costs points; a shortfall costs points after a small free margin. A week is the average of its best five days, and finished weeks add up to levels. Partly logged, fasting and empty days are not scored. The score is always worked out from the diary and never stored.
 
 ## Sharing
 Recipes and foods can be sent as a link or QR code (`share.js`). The content is in the part after `#`, which browsers do not send to the server.

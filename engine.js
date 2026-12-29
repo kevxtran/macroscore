@@ -93,13 +93,13 @@
     return s.length < 8 ? null : (s[s.length - 1].trend - s[0].trend) / (s.length - 1) * 7;
   }
   /* MacroScore: up to 100 points a day for landing on the targets. Eating too little costs exactly as much as
-     eating too much, and small deviations cost nothing, so a lower intake can never win. */
-  const RULES = [['k', 0, 40, .05], ['p', 1, 30, .1], ['c', 2, 15, .15], ['f', 3, 15, .15]]; // target, nutrient, points, free deviation
+     the same share too much. A small shortfall is free, because nobody lands exactly; every excess costs points from the start. */
+  const RULES = [['k', 0, 40, .05], ['p', 1, 30, .1], ['c', 2, 15, .15], ['f', 3, 15, .15]]; // target, nutrient, points, free shortfall
   function score(t, g) {
     const parts = RULES.map(([key, i, max, tol]) => {
-      const free = Math.max(g[key] * tol, i ? 5 : 0), lo = g[key] - free, hi = g[key] + free, span = Math.max(lo, 20), v = t[i];
-      const off = v < lo ? lo - v : v > hi ? v - hi : 0;
-      return { key, max, pts: Math.round(max * Math.max(0, 1 - off / span)), over: v > hi };
+      const lo = g[key] - Math.max(g[key] * tol, i ? 5 : 0), v = t[i], over = v - g[key] >= .5;
+      const off = v < lo ? (lo - v) / Math.max(lo, 20) : over ? (v - g[key]) / Math.max(g[key], 20) : 0;
+      return { key, max, pts: Math[over ? 'floor' : 'round'](max * Math.max(0, 1 - off)), over };
     });
     return { total: parts.reduce((a, x) => a + x.pts, 0), parts };
   }

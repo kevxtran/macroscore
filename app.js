@@ -47,7 +47,7 @@ const nutName = i => i === 6 ? $t('of which saturates') : i === 5 ? $t('of which
 const nutText = (i, v) => i === SODIUM ? (Math.round(v / SALT * 100) / 100).toLocaleString(LOC, { maximumFractionDigits: 2 }) : i ? N1(v) : N0(v);
 const dot = i => { const m = MAC.find(m => m[2] === i); return m ? `<i class="dot" style="background:${m[4]}"></i>` : ''; }, mcs = n => MAC.map(m => `<span class="mq">${dot(m[2])}<span>${N0(n[m[2]])}</span> <i>${$t(m[1])[0]}</i></span>`).join(''), kcl = v => `<span class="k">${N0(v)}<small>KCAL</small></span>`; // protein, carbs, fat in fixed columns, so the letters line up from row to row
 const icon = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ICON = { plus: icon('<path d="M12 4.5v15M4.5 12h15"/>'), code: icon('<path stroke-width="1.8" d="M2 7.5V5a3 3 0 0 1 3-3h2.5M16.5 2H19a3 3 0 0 1 3 3v2.5M22 16.5V19a3 3 0 0 1-3 3h-2.5M7.5 22H5a3 3 0 0 1-3-3v-2.5"/><path fill="currentColor" stroke="none" d="M6 7.5h1.7v9H6zM8.9 7.5h.9v9h-.9zM11 7.5h1.8v9H11zM14 7.5h.9v9H14zM16.200 7.5H18v9h-1.8z"/>'), star: icon('<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 3 1.1-6.1-4.5-4.3 6.1-.8z"/>'), bin: icon('<path d="M4.5 6.5h15M9.5 6V4h5v2M6.5 6.5l1 13.5h9l1-13.5"/>'), sort: icon('<path d="M4 7h16M7 12h10M10 17h4"/>'), up: icon('<path d="M12 19.5v-15M6 10.5l6-6 6 6"/>'), down: icon('<path d="M12 4.5v15M6 13.5l6 6 6-6"/>'),
+const ICON = { plus: icon('<path d="M12 4.5v15M4.5 12h15"/>'), code: icon('<path stroke-width="1.8" d="M2 7.5V5a3 3 0 0 1 3-3h2.5M16.5 2H19a3 3 0 0 1 3 3v2.5M22 16.5V19a3 3 0 0 1-3 3h-2.5M7.5 22H5a3 3 0 0 1-3-3v-2.5"/><path fill="currentColor" stroke="none" d="M6 7.5h1.7v9H6zM8.9 7.5h.9v9h-.9zM11 7.5h1.8v9H11zM14 7.5h.9v9H14zM16.200 7.5H18v9h-1.8z"/>'), star: icon('<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 3 1.1-6.1-4.5-4.3 6.1-.8z"/>'), bin: icon('<path d="M4.5 6.5h15M9.5 6V4h5v2M6.5 6.5l1 13.5h9l1-13.5"/>'), sort: icon('<path d="M4 7h16M7 12h10M10 17h4"/>'), down: icon('<path d="M12 4.5v15M6 13.5l6 6 6-6"/>'),
   trends: icon('<path d="M3 17.5l6-6.5 4 4 7.5-8.5M15 6h5.8v5.8"/>'), plan: icon('<path d="M9 4.6H7.2A2.2 2.2 0 0 0 5 6.8v12a2.2 2.2 0 0 0 2.2 2.2h9.6a2.2 2.2 0 0 0 2.2-2.2v-12a2.2 2.2 0 0 0-2.2-2.2H15M10.4 2.8h3.2a1.4 1.4 0 0 1 1.4 1.4v.8a1.4 1.4 0 0 1-1.4 1.4h-3.2A1.4 1.4 0 0 1 9 5v-.8a1.4 1.4 0 0 1 1.4-1.4zM8.6 12.2l1.3 1.3 2.3-2.6M14.8 12.2h.7M8.9 17h6.6"/>'),
   today: icon('<g transform="rotate(-90 12 12)" stroke-linecap="butt" stroke-width="3.6"><circle class="tr" cx="12" cy="12" r="8.4"/><circle class="a0" cx="12" cy="12" r="8.4"/><circle class="a1" cx="12" cy="12" r="8.4"/><circle class="a2" cx="12" cy="12" r="8.4"/><circle class="a3" cx="12" cy="12" r="8.4"/><circle class="ov" cx="12" cy="12" r="12" stroke-width="1.7" stroke-linecap="round"/></g>'), foods: icon('<path d="M12 8.2c-1.5-1.2-3.3-1.5-4.9-.6-2.3 1.2-2.7 4.1-1.8 7.1.9 3 2.7 6 4.7 6 .8 0 1.3-.4 2-.4s1.2.4 2 .4c2 0 3.8-3 4.7-6 .9-3 .5-5.9-1.8-7.1-1.6-.9-3.4-.6-4.9.6zM12 8.2c0-2.3.9-4.1 2.9-5.2"/>'), profile: icon('<circle cx="12" cy="8" r="4.2"/><path d="M4.2 20.5c.7-3.9 3.7-6 7.8-6s7.1 2.1 7.8 6"/>') };
 const nutRows = n => LABEL.map(i => `<tr${i === 5 || i === 6 ? ' class="sub"' : ''}><td>${dot(i)}${nutName(i)}</td><td>${nutText(i, n[i])} ${nutUnit(i)}</td></tr>`).join('');
@@ -122,9 +122,91 @@ function recents() {
 const scale = (per, g) => per.map(v => Math.round(v * g) / 100);
 function recipeCalc(r) { const t = Array(E.NUTS).fill(0); let g = 0; for (const i of r.items) { g += i.g; i.n.forEach((v, k) => t[k] += v); } const w = r.cooked || g || 100; return { per: t.map(v => Math.round(v / w * 1e4) / 100), ps: [[Math.round(w / (r.servings || 1) * 10) / 10, $t('1 serving')]], t, w }; }
 
+/* ---------- motion: it shows what changed, starts from what is on the screen, and never holds up a tap ---------- */
+const calm = matchMedia('(prefers-reduced-motion:reduce)'), GLIDE = 'cubic-bezier(.2,.8,.2,1)', soft = q => 1 - (1 - q) ** 3;
+const gone = el => { for (const x of [el, ...el.querySelectorAll('*')]) for (const k of ['id', 'name', 'data-a', 'data-id', 'data-n', 'data-b']) x.removeAttribute(k); el.inert = true; el.setAttribute('aria-hidden', 'true'); el.classList.add('gone'); return el; }; // what is only still leaving the screen
+/* Forward comes in from the right, back from the left. */
+const slide = (el, d) => { if (!calm.matches && d) for (const x of [el].flat()) x?.animate([{ transform: `translateX(${d * 36}px)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.7,.3,1)' }); };
+/* Numbers and bars that move from their old value to the new one. roll() marks a number, data-b a bar. */
+const roll = (k, v, one) => `<span class="rl" data-n="${k}" data-v="${v}"${one ? ' data-one' : ''}>${(one ? N1 : N0)(v)}</span>`;
+const Count = (() => {
+  const MS = 480, last = {}; let live = new Set(), on = false;
+  const at = (x, t) => x.t0 === undefined ? x.v : x.a + (x.v - x.a) * soft(Math.min(1, Math.max(0, (t - x.t0) / MS)));
+  const draw = (x, v) => { if (x.bar) x.el.style.width = v + '%'; else x.el.textContent = (x.one ? N1 : N0)(v); };
+  function step() { const t = performance.now(); for (const x of live) { if (!x.el.isConnected) { live.delete(x); continue; } if (t - x.t0 >= MS) { draw(x, x.v); x.t0 = undefined; live.delete(x); } else draw(x, at(x, t)); } on = live.size > 0; if (on) requestAnimationFrame(step); }
+  /* id says what the numbers belong to. For another day or another food they are simply shown. */
+  function run(root, name, id, wait = 0) {
+    const was = last[name]?.id === id ? last[name].m : null, m = new Map(), t = performance.now(); last[name] = { id, m };
+    for (const el of root.querySelectorAll('[data-n],[data-b]')) {
+      const bar = 'b' in el.dataset, k = bar ? 'b' + el.dataset.b : el.dataset.n, x = { el, bar, one: 'one' in el.dataset, v: bar ? parseFloat(el.style.width) || 0 : +el.dataset.v }, o = was?.get(k); m.set(k, x); if (!o || calm.matches) continue;
+      if (o.v === x.v && o.t0 !== undefined) { x.a = o.a; x.t0 = o.t0; } else { const a = at(o, t); if (Math.abs(a - x.v) < (x.one ? .05 : .5)) continue; x.a = a; x.t0 = t + wait; } draw(x, at(x, t)); live.add(x);
+    }
+    if (live.size && !on) { on = true; requestAnimationFrame(step); }
+  }
+  return { run };
+})();
+/* Rows of a food list glide to their new place. A deleted one closes, a restored one opens where it was. */
+const Flow = (() => {
+  const T = { duration: 260, easing: GLIDE }, key = el => el.querySelector('.ent').dataset.id, seen = (y, h) => y < innerHeight + 40 && y + h > -40;
+  return root => {
+    if (calm.matches || !root.childElementCount) return { after() { } };
+    const boxes = () => root.matches('.rows') ? [root] : [...root.querySelectorAll('.rows')], was = boxes().map(b => { const m = new Map(), out = [...b.querySelectorAll('.it.gone')]; for (const el of b.querySelectorAll('.it:not(.gone)')) { const r = el.getBoundingClientRect(); m.set(key(el), { el, y: r.top, h: r.height }); } return { m, out }; });
+    return { after() { boxes().forEach((b, n) => {
+      const o = was[n]; if (!o) return; const top = b.getBoundingClientRect().top, rows = [...b.querySelectorAll('.it')].map(el => [el, key(el), el.getBoundingClientRect()]), ways = new Set(rows.map(([, id, r]) => o.m.has(id) ? Math.sign(Math.round(o.m.get(id).y - r.top)) : 0)), wave = ways.has(1) && ways.has(-1) ? 12 : 0; let i = 0; // when rows cross, they leave one after the other
+      for (const [el, id, r] of rows) { const p = o.m.get(id); o.m.delete(id); if (!p) { if (seen(r.top, r.height)) el.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 0 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }], T); continue; } const d = Math.max(-innerHeight, Math.min(innerHeight, p.y - r.top)); if (Math.abs(d) > .5 && (seen(p.y, p.h) || seen(r.top, r.height))) el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { ...T, delay: wave * Math.min(9, i++), fill: 'backwards' }); }
+      for (const el of o.out) b.append(el);
+      for (const { el, y, h } of o.m.values()) if (seen(y, h)) { gone(el); for (const a of el.getAnimations()) a.cancel(); Object.assign(el.style, { position: 'absolute', left: 0, right: 0, top: y - top + 'px', height: h + 'px' }); b.append(el); el.animate([{ clipPath: 'inset(0 0 0 0)', opacity: 1 }, { clipPath: 'inset(0 0 100% 0)', opacity: 0 }], { duration: 200, easing: GLIDE, fill: 'forwards' }).onfinish = () => el.remove(); }
+    }); } };
+  };
+})();
+/* Entries of the food log and ingredients: here the space itself closes and opens, and everything below follows. */
+const Fold = (() => {
+  const T = { duration: 280, easing: GLIDE }, KEYS = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth', 'marginBottom', 'opacity'];
+  const pose = el => { const c = getComputedStyle(el); return { height: el.getBoundingClientRect().height + 'px', ...Object.fromEntries(KEYS.map(k => [k, c[k]])) }; };
+  const flat = el => ({ height: '0px', paddingTop: '0px', paddingBottom: '0px', borderTopWidth: '0px', borderBottomWidth: '0px', marginBottom: el.matches('.slot') ? '-18px' : '0px', opacity: 0 });
+  const go = (el, a, b, done) => { el.style.minHeight = '0'; el.style.overflow = 'hidden'; el.animate([a, b], { ...T, fill: done ? 'forwards' : 'none' }).onfinish = done || (() => { el.style.minHeight = el.style.overflow = ''; }); };
+  const grow = (el, from) => { if (calm.matches) return; const to = pose(el); go(el, from || flat(el), to); };
+  const shut = (el, from) => { gone(el); for (const a of el.getAnimations()) a.cancel(); go(el, from, flat(el), () => { const box = el.parentNode; el.remove(); if (box?.matches('.slots:empty')) box.remove(); }); };
+  /* Puts what has left the page back in its place, to close there. was: the old elements in order, now(k): the new one. */
+  function mend(box, was, now) {
+    let next = null; for (const o of was.toReversed()) { const n = now(o.k); if (n) { if (o.out || o.busy) grow(n, o.p); next = n; continue; } box.insertBefore(o.el, next?.parentNode === box ? next : null); if (!o.out) shut(o.el, o.p); next = o.el; }
+  }
+  const note = (el, k) => ({ el, k: k ?? el.dataset.was, out: el.classList.contains('gone'), busy: el.getAnimations().length > 0, p: pose(el) });
+  const list = (box, sel, k) => [...box?.querySelectorAll(':scope>' + sel) || []].map(el => { el.dataset.was ??= el.dataset[k]; return note(el); });
+  function log() {
+    if (calm.matches) return { after() { } }; const slots = list(view.querySelector('.slots'), '.slot', 'h').map(s => ({ ...s, kids: list(s.el, '.ent', 'id') })), none = [...view.querySelectorAll('.none')].map(el => note(el, 'none'));
+    return { after() {
+      let box = view.querySelector('.slots'); const empty = view.querySelector('.none'); if (!box) { if (!slots.length) return; box = document.createElement('div'); box.className = 'slots'; empty.before(box); box.animate({ marginTop: ['14px', '0px'] }, { ...T, fill: 'forwards' }); } else if (none.length && !slots.length) box.animate({ marginTop: ['0px', '14px'] }, T);
+      const now = new Map([...box.children].map(el => [el.dataset.h, el])); mend(box, slots, k => now.get(k)); for (const [h, el] of now) if (!slots.some(s => s.k === h)) grow(el);
+      for (const s of slots) { const el = now.get(s.k); if (!el || s.out) continue; const kids = new Map([...el.querySelectorAll('.ent')].map(x => [x.dataset.id, x])); mend(el, s.kids, k => kids.get(k)); for (const [id, x] of kids) if (!s.kids.some(q => q.k === id)) grow(x); }
+      const o = none[0]; if (empty) { if (!o || o.out || o.busy) grow(empty, o?.p); } else if (o) { box.after(o.el); if (!o.out) shut(o.el, o.p); }
+    } };
+  }
+  return { log, grow, pose, shut };
+})();
+/* A row grows into its detail screen, and the screen shrinks back into the row. */
+const Grow = (() => {
+  const FULL = 'inset(0px 0px 0px 0px round 0px)', T = { duration: 300, easing: GLIDE }; let from = null, over = null, under = null;
+  const hole = r => `inset(${Math.max(0, r.top)}px ${Math.max(0, document.documentElement.clientWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 12px)`, name = b => [b.dataset.a, b.dataset.id ? 'id' : 'i', b.dataset.id || b.dataset.i], frame = b => (b.closest('.it') || b).getBoundingClientRect();
+  function layer(z) { const l = document.createElement('div'), y = dlg.scrollTop; l.className = 'layer'; l.style.zIndex = z; l.append(...dlg.childNodes); gone(l); document.body.append(l); l.scrollTop = y; return l; }
+  /* The heading starts where the name stands in the row. */
+  function inside(el, r, t, back) { const h = el.querySelector('.dh'), b = el.querySelector('.db'); if (!h || !b) return; const y = r.top + (r.height - h.offsetHeight) / 2, run = (x, k) => x?.animate(back ? k.toReversed() : k, { ...t, fill: back ? 'forwards' : 'none' }); if (back) for (const [x, ms] of [[h, 130], [b, 90]]) x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' }); run(h, [{ transform: `translateY(${y}px)` }, { transform: 'none' }]); run(b, [{ transform: `translateY(${y}px)`, ...(back ? {} : { opacity: 0 }) }, { transform: 'none', ...(back ? {} : { opacity: 1 }) }]); run(h.querySelector('h2'), [{ transform: 'translateX(-36px)' }, { transform: 'none' }]); for (const x of h.querySelectorAll('.ic')) run(x, [{ opacity: 0 }, { opacity: 1 }]); }
+  const clear = () => { under?.remove(); under = null; for (const a of dlg.getAnimations()) a.cancel(); };
+  return {
+    from: b => { if (!calm.matches) from = { k: name(b), r: frame(b) }; },
+    /* Before and after a new screen is put in place. True when it grows out of a row. */
+    ready() { if (from) from.clip = over?.isConnected && String(over.k) === String(from.k) ? getComputedStyle(over).clipPath : hole(from.r); over?.remove(); over = null; clear(); if (from && dlg.open) under = layer(3); },
+    open(args) { if (!from) return false; const f = from, u = under; from = null; args.born = f.k; dlg.animate([{ clipPath: f.clip }, { clipPath: FULL }], T).onfinish = () => u?.remove(); inside(dlg, f.r, T); return true; },
+    /* Takes the current screen off, to shrink once the one below is in place. */
+    lift(k, drop) { from = null; if (!k || calm.matches) return () => false; const clip = dlg.getAnimations().length ? getComputedStyle(dlg).clipPath : FULL, l = layer(5); l.k = k;
+      return () => { const b = (dlg.open ? dlg : view).querySelector(`[data-a="${k[0]}"][data-${k[1]}="${CSS.escape(k[2])}"]`), f = b && frame(b), r = f && (drop ? new DOMRect(f.left, f.top, f.width, 0) : f); over?.remove(); if (!r || r.bottom < 0 || r.top > innerHeight) { l.remove(); return false; } over = l; const t = { duration: 280, easing: GLIDE, fill: 'forwards' }; l.animate([{ clipPath: clip === 'none' ? FULL : clip }, { clipPath: hole(r) }], t).onfinish = () => l.remove(); l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, delay: 100, fill: 'both' }); const slot = b.closest('.slot'); if (slot) l.animate({ backgroundColor: getComputedStyle(slot).backgroundColor }, { duration: 100, fill: 'forwards' }); /* its text goes first, then the row shows */ inside(l, r, t, true); return true; }; }
+  };
+})();
+
 /* ---------- toast, undo ---------- */
-let tt;
-function toast(msg, undo) { undoFn = undo || null; const el = $('#toast'); el.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button class="txt" data-a="undo">${$t('Undo')}</button>` : ''}`; el.className = 'on'; clearTimeout(tt); tt = setTimeout(() => el.className = '', 6000); }
+let tt, undoFor = null; // the screen that an undo belongs to; without it there is nothing left to restore
+const hush = () => { if (undoFor && undoFor !== st.dlg?.args && !st.stack.some(x => x.args === undoFor || x.args.recipe === undoFor)) { undoFor = undoFn = null; $('#toast').className = ''; } };
+function toast(msg, undo, owner) { undoFn = undo || null; undoFor = owner || null; const el = $('#toast'); el.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button class="txt" data-a="undo">${$t('Undo')}</button>` : ''}`; el.className = 'on'; clearTimeout(tt); tt = setTimeout(() => el.className = '', 6000); }
 function addEntries(list, date = st.date, msg = '') {
   const patch = {}, ids = []; Ring.due(); for (const e of list) { const id = uid(); ids.push(id); patch[id] = { t: now(), ...e, at: Date.now() }; }
   Store.patchDay(date, { entries: patch }); const back = tally(list);
@@ -154,24 +236,24 @@ function plate(t, g) {
 }
 /* The ring on the plate and its small copy in the menu bar. After food has been logged, both grow to their new length. */
 const Ring = (() => {
-  const calm = matchMedia('(prefers-reduced-motion:reduce)'), MS = 950, spring = q => 1 + 2.9 * (q - 1) ** 3 + 1.9 * (q - 1) ** 2, soft = q => 1 - (1 - q) ** 3; let seen = null, run = null, small = null, due = false;
+  const MS = 950, spring = q => 1 + 2.9 * (q - 1) ** 3 + 1.9 * (q - 1) ** 2; let seen = null, run = null, small = null, due = false;
   /* Draws the plate at a moment of the growth: q runs from 0 to 1. */
-  function paint(svg, a, t, g, q) {
-    const at = f => t.map((v, i) => Math.max(0, a[i] + (v - a[i]) * f)), n = at(soft(q)), left = g.k - n[0], hop = Math.sin(Math.PI * Math.min(1, q * 1.15)), turn = svg.querySelector('.turn'), o = left < -.5; wind(svg, at(spring(q)), g, 3);
+  function paint(svg, a, t, g, q, w = a) {
+    const at = (a, f) => t.map((v, i) => Math.max(0, a[i] + (v - a[i]) * f)), up = t[0] >= a[0], n = at(a, soft(q)), arcs = at(w, (up ? spring : soft)(q)), left = g.k - n[0], hop = up ? Math.sin(Math.PI * Math.min(1, q * 1.15)) : 0, turn = svg.querySelector('.turn'), o = left < -.5; wind(svg, arcs, g, 3); if (run) { run.n = n; run.arcs = arcs; }
     turn.style.transform = q < 1 ? `rotate(-90deg) scale(${1 + .045 * hop})` : ''; for (const c of turn.querySelectorAll('.a0,.a1,.a2,.a3')) c.style.strokeWidth = q < 1 ? 22 + 6 * hop + 'px' : '';
     const [x, l, e] = ['.n', '.l', '.e'].map(c => svg.querySelector(c)); x.textContent = N0(Math.abs(left)); x.style.fill = o ? 'var(--over)' : ''; l.textContent = o ? $t('kcal over') : $t('kcal left'); e.textContent = $t`${N0(n[0])} of ${N0(g.k)}`;
   }
   function step() {
     const svg = $('#view .plate'), q = run ? Math.min(1, Math.max(0, (performance.now() - run.t0) / MS)) : 1; if (!run) return; if (!svg || run.d !== st.date) { run = null; return; }
-    paint(svg, run.a, run.t, run.g, q); if (q < 1) requestAnimationFrame(step); else run = null;
+    paint(svg, run.a, run.t, run.g, q, run.w); if (q < 1) requestAnimationFrame(step); else run = null;
   }
   /* Called whenever the page is drawn or a screen closes. Behind an open screen the ring waits. */
   function grow() {
-    const svg = $('#view .plate'); if (!svg || !P()) return; const d = st.date, t = E.totals(day(d)), g = targetOn(d), was = seen?.d === d ? seen.t : null;
-    if (dlg.open) return paint(svg, was || t, was || t, g, 1); seen = { d, t }; const more = was && t[0] > was[0] + .5 && !calm.matches;
+    const svg = $('#view .plate'); if (!svg || !P()) return 0; const d = st.date, t = E.totals(day(d)), g = targetOn(d), was = seen?.d === d ? seen.t : null;
+    if (dlg.open) { paint(svg, was || t, was || t, g, 1); return 0; } seen = { d, t }; const more = was && Math.abs(t[0] - was[0]) > .5 && !calm.matches;
     const show = due && more && svg.getBoundingClientRect().top < -40; due = false; if (show) scrollTo({ top: 0, behavior: 'smooth' }); // the buttons are below the ring, so it comes back into view first
-    if (more) { const going = !!run; run = { d, a: was, t, g, t0: performance.now() + (show ? 420 : 120) }; paint(svg, was, t, g, 0); if (!going) requestAnimationFrame(step); return; }
-    if (run?.d === d && Math.abs(run.t[0] - t[0]) < .5) { run.g = g; return paint(svg, run.a, run.t, g, Math.min(1, Math.max(0, (performance.now() - run.t0) / MS))); } run = null; paint(svg, t, t, g, 1);
+    if (more) { const o = run?.d === d ? run : null, going = !!run, wait = show ? 420 : 120; run = { d, a: o?.n || was, w: o?.arcs || was, t, g, t0: performance.now() + (o ? 0 : wait) }; paint(svg, run.a, t, g, 0, run.w); if (!going) requestAnimationFrame(step); return wait; }
+    if (run?.d === d && Math.abs(run.t[0] - t[0]) < .5) { run.g = g; paint(svg, run.a, run.t, g, Math.min(1, Math.max(0, (performance.now() - run.t0) / MS)), run.w); return 0; } run = null; paint(svg, t, t, g, 1); return 0;
   }
   /* The icon always shows the current day, whichever day is open. A small excess is drawn a little longer, to be visible at this size. */
   function icon() {
@@ -197,10 +279,10 @@ function vToday() {
   const es = Object.entries(D?.entries || {}).filter(x => x[1]).sort((a, b) => a[1].t < b[1].t ? 1 : a[1].t > b[1].t ? -1 : b[1].at - a[1].at);
   const hrs = {}; for (const x of es) (hrs[x[1].t.slice(0, 2)] ||= []).push(x);
   return `<section class="band field"><div class="hero"><div class="row date"><button class="ic" data-a="goto" data-d="${E.addDays(d, -1)}" aria-label="${$t('Previous day')}" ${d <= SINCE ? 'disabled' : ''}>‹</button><div class="pick"><h1>${longDay(d)}</h1><input type="date" id="dpick" aria-label="${$t('Choose a day')}" value="${d}" min="${SINCE}" max="${today()}"></div><button class="ic" data-a="goto" data-d="${E.addDays(d, 1)}" aria-label="${$t('Next day')}" ${rel <= 0 ? 'disabled' : ''}>›</button></div>
-${plate(t, g)}<div class="mac">${MAC.map(m => { const v = t[m[2]], x = g[m[0]], over = v - x >= .5, part = over && gameOn() && !D?.status && sc?.parts.find(q => q.key === m[0]), cost = part ? part.max - part.pts : 0; return `<div><div class="row sp"><span><i class="dot" style="background:${m[4]}"></i>${$t(m[1])}</span><span>${$t`<b>${N0(v)}</b> of ${N0(x)} g`}</span></div><div class="bar"><i style="width:${Math.min(100, x / Math.max(x, v) * 100 * Math.min(1, v / (x || 1)))}%;background:${m[4]}"></i>${over ? `<i class="ex" style="width:${(v - x) / v * 100}%"></i>` : ''}</div><p class="${over ? 'exb' : 'm'}">${over ? `<span>${$t`${N0(v - x)} g over`}</span>${cost ? `<span>${$t`−${cost} pts`}</span>` : ''}` : $t`${N0(Math.max(0, x - v))} g left`}</p></div>`; }).join('')}<div class="addl" role="group" aria-labelledby="addt"><b id="addt">${$t('Log food')}</b><div class="adds"><button class="add" data-a="add" aria-label="${$t('Add food')}">${ICON.plus}</button><button class="add" data-a="scan" aria-label="${$t('Scan a barcode')}">${ICON.code}</button></div></div></div>${weekStrip()}</div></section>${scoreBox(d, D, rel)}
+${plate(t, g)}<div class="mac">${MAC.map(m => { const v = t[m[2]], x = g[m[0]], over = v - x >= .5, part = over && gameOn() && !D?.status && sc?.parts.find(q => q.key === m[0]), cost = part ? part.max - part.pts : 0; return `<div><div class="row sp"><span><i class="dot" style="background:${m[4]}"></i>${$t(m[1])}</span><span>${$t`<b>${roll(m[0], v)}</b> of ${N0(x)} g`}</span></div><div class="bar"><i data-b="${m[0]}" style="width:${Math.min(100, x / Math.max(x, v) * 100 * Math.min(1, v / (x || 1)))}%;background:${m[4]}"></i>${over ? `<i class="ex" data-b="x${m[0]}" style="width:${(v - x) / v * 100}%"></i>` : ''}</div><p class="${over ? 'exb' : 'm'}">${over ? `<span>${$t`${roll('o' + m[0], v - x)} g over`}</span>${cost ? `<span>${$t`−${cost} pts`}</span>` : ''}` : $t`${roll('l' + m[0], Math.max(0, x - v))} g left`}</p></div>`; }).join('')}<div class="addl" role="group" aria-labelledby="addt"><b id="addt">${$t('Log food')}</b><div class="adds"><button class="add" data-a="add" aria-label="${$t('Add food')}">${ICON.plus}</button><button class="add" data-a="scan" aria-label="${$t('Scan a barcode')}">${ICON.code}</button></div></div></div>${weekStrip()}</div></section>${scoreBox(d, D, rel)}
 <section class="band">${braveNote()}<div class="two"><div>${checkinDue() && rel === 0 ? `<div class="box row sp" style="margin-bottom:18px"><b>${$t('Your weekly check-in is ready')}</b><button class="go" data-a="nav" data-v="plan">${$t('Review')}</button></div>` : ''}
 ${backupDue() && rel === 0 ? `<div class="box row sp" style="margin-bottom:18px"><b class="grow">${$t('Your diary exists only on this device. Time for a backup.')}</b><button data-a="backup">${$t('Export')}</button></div>` : ''}
-<h2>${$t('Food log')}</h2>${es.length ? `<div class="slots">${Object.entries(hrs).sort((a, b) => b[0] - a[0]).map(([h, l]) => `<div class="slot"><div class="hr"><span>${new Date(2020, 0, 1, h).toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' })}</span><span>${N0(l.reduce((a, x) => a + x[1].n[0], 0))} kcal</span></div>${l.map(([id, e]) => `<button class="ent" data-a="edit" data-id="${esc(id)}"><span><span class="nm">${named(e.name, brandOf(e))}</span><small class="mc">${mcs(e.n)}${e.u ? `<span class="sv">${esc($u(e.u))}</span>` : ''}</small></span>${kcl(e.n[0])}</button>`).join('')}</div>`).join('')}</div>` : `<p class="empty">${rel === 0 ? $t('Nothing logged yet. Add a food, or copy a previous day.') : $t('Nothing logged on this day. Add a food, or copy a previous day.')}</p>`}
+<h2>${$t('Food log')}</h2>${es.length ? `<div class="slots">${Object.entries(hrs).sort((a, b) => b[0] - a[0]).map(([h, l]) => `<div class="slot" data-h="${h}"><div class="hr"><span>${new Date(2020, 0, 1, h).toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' })}</span><span>${roll('h' + h, l.reduce((a, x) => a + x[1].n[0], 0))} kcal</span></div>${l.map(([id, e]) => `<button class="ent" data-a="edit" data-id="${esc(id)}"><span><span class="nm">${named(e.name, brandOf(e))}</span><small class="mc">${mcs(e.n)}${e.u ? `<span class="sv">${esc($u(e.u))}</span>` : ''}</small></span>${kcl(e.n[0])}</button>`).join('')}</div>`).join('')}</div>` : `<p class="empty none">${rel === 0 ? $t('Nothing logged yet. Add a food, or copy a previous day.') : $t('Nothing logged on this day. Add a food, or copy a previous day.')}</p>`}
 <div class="row" style="margin-top:14px"><button class="add" data-a="add" aria-label="${$t('Add food')}">${ICON.plus}</button><button data-a="copy">${$t('Copy a day')}</button></div></div>
 <div class="stack" style="align-content:start"><h2>${$t('Morning weight')}</h2><form id="wform" class="row"><label class="grow" for="wt">${$t`Weight, ${WU()}`}<input id="wt" ${CALC} autocomplete="off" placeholder="${N1(kg2(last().trend))}" value="${D?.weight ? I(Math.round(kg2(D.weight) * 10) / 10) : ''}"></label><button class="go" style="align-self:end">${$t('Save')}</button></form>
 <p class="m">${$t('Weigh in after waking, before eating. Leave it empty and save to remove it.')}</p>
@@ -219,9 +301,9 @@ function scoreBox(d, D, rel) {
   const hint = s ? s.total === 100 ? $t('Full score: every target met.') : rel === 0 && open ? $t`Most points still open: ${nm(open.key)}.` : $t('Points build up as you approach your targets.') : D?.status === 'partial' ? $t('Partly logged days are not scored.') : D?.status === 'fast' ? $t('Fasting days are not scored.') : rel === 0 ? $t('Log your first food to start today’s score.') : $t('No food logged, so this day has no score.');
   const lw = G.weeks.at(-1), fresh = lw && lw.start === E.addDays(E.monday(today()), -7) && prefs().seen !== lw.start && rel === 0;
   return `<section class="band score">${fresh ? `<div class="box row sp" style="margin-bottom:22px"><div class="grow"><h2>${$t`Last week: ${lw.score} points`}</h2><p>${lw.up ? $t`You reached level ${lw.up}.` + ' ' : ''}${lw.record ? $t('New personal best.') + ' ' : ''}${$t('Your best five days counted. A new week starts now.')}</p></div><button class="go" data-a="seen" data-d="${lw.start}">${$t('Start the week')}</button></div>` : ''}
-<div class="two"><div class="stack" style="align-content:start"><h2>${rel === 0 ? $t('Today’s MacroScore') : $t('MacroScore on this day')}</h2><p class="sc">${s ? s.total : '–'} <small>${$t('of 100')}</small></p><p class="m">${hint}</p>
-<div><div class="row sp"><b>${$t`Level ${L.n}`}</b><span class="m">${$t`${L.need - L.got} points to level ${L.n + 1}`}</span></div><div class="lv" role="img" aria-label="${L.got} / ${L.need}"><i style="width:${L.got / L.need * 100}%"></i></div></div></div>
-<div><table><tbody>${['k', 'f', 'c', 'p'].map(key => s?.parts.find(x => x.key === key) || { key, max: { k: 40, p: 30, c: 15, f: 15 }[key], pts: 0 }).map(x => `<tr><td>${nm(x.key)}${x.over ? ` <small class="exm">${$t('above target')}${x.max > x.pts ? ', ' + $t`−${x.max - x.pts} pts` : ''}</small>` : ''}</td><td><b>${x.pts}</b> <small>/ ${x.max}</small></td></tr>`).join('')}</tbody></table>
+<div class="two"><div class="stack" style="align-content:start"><h2>${rel === 0 ? $t('Today’s MacroScore') : $t('MacroScore on this day')}</h2><p class="sc">${s ? roll('sc', s.total) : '–'} <small>${$t('of 100')}</small></p><p class="m">${hint}</p>
+<div><div class="row sp"><b>${$t`Level ${L.n}`}</b><span class="m">${$t`${L.need - L.got} points to level ${L.n + 1}`}</span></div><div class="lv" role="img" aria-label="${L.got} / ${L.need}"><i data-b="lv" style="width:${L.got / L.need * 100}%"></i></div></div></div>
+<div><table><tbody>${['k', 'f', 'c', 'p'].map(key => s?.parts.find(x => x.key === key) || { key, max: { k: 40, p: 30, c: 15, f: 15 }[key], pts: 0 }).map(x => `<tr><td>${nm(x.key)}${x.over ? ` <small class="exm">${$t('above target')}${x.max > x.pts ? ', ' + $t`−${x.max - x.pts} pts` : ''}</small>` : ''}</td><td><b>${roll('s' + x.key, x.pts)}</b> <small>/ ${x.max}</small></td></tr>`).join('')}</tbody></table>
 <div class="stats" style="margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr))">${[[G.week, $t('This week so far')], [G.best, $t('Best week')], [G.bestDay, $t('Best day')]].map(([v, l]) => `<div><b style="font-size:22px">${v || '–'}</b><br><small>${l}</small></div>`).join('')}</div></div></div>
 <details><summary>${$t('How the score works')}</summary><div class="stack m" style="max-width:68ch;color:var(--ink)"><p>${$t('Calories give up to 40 points, protein 30, carbs 15 and fat 15. Landing on your targets wins: every excess costs points, and so does eating too little. Only a small shortfall is free: 5% for calories, 10% for protein and 15% for carbs and fat.')}</p><p>${$t('Your best five days make the week’s score, so two days off cost nothing. Each finished week adds its score to your level. Fasting and partly logged days are not scored.')}</p><p>${$t('The score rates how closely a day matched your plan, not your weight or your worth. You can hide it in Profile, Settings.')}</p></div></details></section>`;
 }
@@ -234,7 +316,7 @@ function vTrends() {
   return `<section class="band stack"><div class="row sp"><h1>${$t('Trends')}</h1><div class="chips">${[[30, $t('1 mo')], [90, $t('3 mo')], [180, $t('6 mo')], [400, $t('1 yr')]].map(([v, n]) => `<label><input type="radio" name="range" value="${v}" ${st.range === v ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></div></section>
 <section class="band"><div class="two"><div><h2>${$t('Trend weight')}</h2><p class="big">${N1(kg2(l.trend))} ${WU()}</p><p class="m">${pc === null ? $t`${sg(ch) + N1(Math.abs(kg2(ch))) + ' ' + WU()} over ${a.length} days` : $t`${sg(ch) + N1(Math.abs(kg2(ch))) + ' ' + WU()} over ${a.length} days, now ${sg(pc) + N2(Math.abs(kg2(pc))) + ' ' + WU()} a week`}</p><div class="chart" id="cw"></div><div class="leg"><span><i style="width:16px;height:2px;background:var(--trend)"></i>${$t('Trend')}</span><span><i style="width:7px;height:7px;border-radius:9px;background:var(--mute)"></i>${$t('Scale reading')}</span></div></div>
 <div><h2>${$t('Energy expenditure')}</h2><p class="big">${N0(l.tdee)} kcal</p><p class="m">${$t`${conf}: likely within ${N0(l.sd)} kcal either way`}</p><div class="chart" id="ce"></div><div class="leg"><span><i style="width:16px;height:2px;background:var(--trend)"></i>${$t('Daily estimate')}</span><span><i style="width:14px;height:10px;background:color-mix(in srgb,var(--trend) 20%,transparent)"></i>${$t('Likely range')}</span></div></div>
-<div class="wide"><h2>${$t('Intake')}</h2><p class="big">${avg === null ? $t('No full days yet') : N0(avg) + ' kcal'}</p><p class="m">${avg === null ? $t('Averages appear after your first complete day.') : avgText(k.length, FCP.map(m => N0(k.reduce((q, x) => q + E.totals(day(x.date))[m[2]], 0) / k.length) + ' g ' + low($t(m[1]))).join(', '))}</p><div class="chart" id="ci"></div><div class="leg">${MAC.map(m => `<span><i class="dot" style="background:var(${m[3]});margin-right:6px"></i>${$t(m[1])}</span>`).join('')}<span><i style="width:16px;height:2px;background:var(--ink)"></i>${$t('Target')}</span></div></div>
+<div class="wide"><h2>${$t('Intake')}</h2><p class="big">${avg === null ? $t('No full days yet') : roll('ti', avg) + ' kcal'}</p><p class="m">${avg === null ? $t('Averages appear after your first complete day.') : avgText(k.length, FCP.map(m => N0(k.reduce((q, x) => q + E.totals(day(x.date))[m[2]], 0) / k.length) + ' g ' + low($t(m[1]))).join(', '))}</p><div class="chart" id="ci"></div><div class="leg">${MAC.map(m => `<span><i class="dot" style="background:var(${m[3]});margin-right:6px"></i>${$t(m[1])}</span>`).join('')}<span><i style="width:16px;height:2px;background:var(--ink)"></i>${$t('Target')}</span></div></div>
 ${gameOn() ? `<div class="wide"><h2>${$t('Weekly MacroScore')}</h2>${shownWeeks().length ? `<p class="m">${$t('Average of your best five days in each finished week.')}</p><div class="chart" id="cs"></div>` : `<p class="empty">${$t('Your first weekly score appears after your first full week.')}</p>`}</div>` : ''}<details class="wide"><summary>${$t('Show as a table')}</summary><div class="scroll"><table><thead><tr><th>${$t('Day')}</th><th>${$t('Scale')}</th><th>${$t('Trend')}</th><th>${$t('Eaten')}</th><th>${$t('Spent')}</th></tr></thead><tbody>${a.slice().reverse().map(x => `<tr><td>${fmt(x.date)}</td><td>${x.scale ? N1(kg2(x.scale)) : '–'}</td><td>${N1(kg2(x.trend))}</td><td>${x.intake === null ? '–' : N0(x.intake)}</td><td>${N0(x.tdee)}</td></tr>`).join('')}</tbody></table></div></details></div></section>`;
 }
 const avgText = (n, x) => n === 1 ? $t`Average of 1 complete day: ${x}` : $t`Average of ${n} complete days: ${x}`;
@@ -259,7 +341,7 @@ function vPlan() {
   let proj = ''; const left = p.targetKg ? p.targetKg - l.trend : 0, dir = p.goal === 'lose' ? -1 : 1;
   if (p.goal !== 'maintain' && p.targetKg) { if (left * dir <= 0) proj = $t`You have reached ${N1(kg2(p.targetKg)) + ' ' + WU()}. Consider switching to maintenance.`; else { const wk = Math.abs(left) / (p.rate / 100 * l.trend); const a = N1(Math.abs(kg2(left))) + ' ' + WU(), z = fmt(E.addDays(today(), Math.ceil(wk * 7)), { day: 'numeric', month: 'long', year: 'numeric' }); proj = wk <= 1 ? $t`${a} to go. At the planned rate that is about 1 week, around ${z}.` : $t`${a} to go. At the planned rate that is about ${Math.ceil(wk)} weeks, around ${z}.`; } }
   const full = series().slice(-8, -1).filter(x => x.intake !== null).length, dk = Math.round(next.avg - avgOf(cur.week));
-  return `<section class="band field stack"><h1>${goal}</h1>${proj ? `<p>${proj}</p>` : ''}<div class="stats"><div><p class="big">${N1(kg2(l.trend))}</p><small>${$t`Trend weight, ${WU()}`}</small></div><div><p class="big">${N0(avgOf(cur.week))}</p><small>${$t('Average daily target, kcal')}</small></div><div><p class="big">${N0(l.tdee)}</p><small>${$t('Expenditure, kcal')}</small></div><div><p class="big">${pc === null ? '–' : sg(pc) + N2(Math.abs(kg2(pc)))}</p><small>${pc === null ? $t('Weekly change, after 8 days') : $t`${WU()} a week, last 3 weeks`}</small></div></div></section>
+  return `<section class="band field stack"><h1>${goal}</h1>${proj ? `<p>${proj}</p>` : ''}<div class="stats"><div><p class="big">${N1(kg2(l.trend))}</p><small>${$t`Trend weight, ${WU()}`}</small></div><div><p class="big">${roll('pa', avgOf(cur.week))}</p><small>${$t('Average daily target, kcal')}</small></div><div><p class="big">${roll('pt', l.tdee)}</p><small>${$t('Expenditure, kcal')}</small></div><div><p class="big">${pc === null ? '–' : sg(pc) + N2(Math.abs(kg2(pc)))}</p><small>${pc === null ? $t('Weekly change, after 8 days') : $t`${WU()} a week, last 3 weeks`}</small></div></div></section>
 <section class="band"><div class="two"><div class="stack" style="align-content:start"><div class="box stack"><h2>${due ? $t('Weekly check-in') : $t`Next check-in ${fmt(E.addDays(cur.date, 7), { weekday: 'long', day: 'numeric', month: 'long' })}`}</h2>
 ${p.manual ? `<p>${$t`You set your own targets, so check-ins do not change them. Based on your data, the coached average would be ${N0(next.avg)} kcal.`}</p>${due ? `<button class="go" data-a="keep">${$t('Mark as reviewed')}</button>` : ''}` : `<p>${$t`${full} of the last 7 days fully logged. Your expenditure estimate moved from ${N0(cur.tdee)} to ${N0(l.tdee)} kcal.`}</p><p><b>${Math.abs(dk) < 10 ? $t('Your targets hold steady.') : dk > 0 ? $t`Suggested average: ${N0(next.avg)} kcal a day, ${N0(dk)} more than now.` : $t`Suggested average: ${N0(next.avg)} kcal a day, ${N0(-dk)} less than now.`}</b></p>${next.floored ? `<p class="m">${$t`Limited to ${N0(E.floorFor(p))} kcal, the lowest this app will suggest. Progress will be slower than the chosen rate.`}</p>` : ''}<div class="row"><button class="go" data-a="apply">${due ? $t('Accept new targets') : $t('Update targets now')}</button>${due ? `<button data-a="keep">${$t('Keep current')}</button>` : ''}</div>`}</div>
 <div class="row sp"><h2>${$t('Your week')}</h2><button data-a="manual">${$t('Set by hand')}</button></div>${tableOf(cur.week)}<small>${$t`In force since ${fmt(cur.date)}. Macros in grams.`}</small></div>
@@ -298,7 +380,7 @@ const pickOf = k => { const all = own().filter(f => !!f.recipe === (k === 'recip
 const secRows = (k, l) => foodRows(l.slice(0, 5)) || `<p class="empty">${st.fav[k] ? noFav() : k === 'food' ? $t('Foods that you log or create appear here.') : $t('Combine ingredients once, then log by the serving.')}</p>`;
 const TOG = '<path class="ko" d="@"/><path class="im" d="@"/>', CLOCK = 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', STAR = 'M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 3 1.1-6.1-4.5-4.3 6.1-.8z';
 const toggle = k => `<button class="tog" data-a="togfav" data-k="${k}" aria-pressed="${st.fav[k]}" aria-label="${$t('Only favorites')}"><i class="cl">${icon(TOG.replaceAll('@', CLOCK) + '<path class="hand" d="M12 7.5V12l3 2"/>')}</i><i class="fa">${icon(TOG.replaceAll('@', STAR))}</i></button>`;
-function togfav(b) { const k = b.dataset.k, box = b.closest('.sec'); st.fav[k] = !st.fav[k]; b.setAttribute('aria-pressed', st.fav[k]); b.classList.add('go2'); const { l } = pickOf(k); box.querySelector('.rows').innerHTML = secRows(k, l); box.querySelector('.more').hidden = l.length <= 5; }
+function togfav(b) { const k = b.dataset.k, box = b.closest('.sec'); st.fav[k] = !st.fav[k]; b.setAttribute('aria-pressed', st.fav[k]); b.classList.add('go2'); const { l } = pickOf(k), rows = box.querySelector('.rows'), flow = Flow(rows); rows.innerHTML = secRows(k, l); flow.after(); box.querySelector('.more').hidden = l.length <= 5; }
 function vFoods() {
   const sec = (t, k) => { const { all, l } = pickOf(k); return `<div class="sec"><div class="sh"><h2>${t}</h2>${all.length ? toggle(k) : ''}</div><div class="rows">${secRows(k, l)}</div><div class="shf"><button class="more" data-a="list" data-k="${k}"${l.length > 5 ? '' : ' hidden'}>${$t('More')}</button></div></div>`; };
   return `<section class="band stack"><div class="top"><h1>${$t('My foods')}</h1><button class="ic" data-a="addmenu" aria-expanded="false" aria-controls="addm" aria-label="${$t('Add')}">${ICON.plus}</button><div class="menu" id="addm" hidden><button data-a="food">${$t('New food')}</button><button data-a="recipe">${$t('New recipe')}</button></div></div></section>${inbox()}<section class="band"><div class="two">${sec($t('Foods'), 'food')}${sec($t('Recipes'), 'recipe')}</div>${foods === null ? `<p class="m">${$t('The built-in food list did not load. Reload the page to try again.')}</p>` : ''}</section>`;
@@ -376,22 +458,24 @@ const D = {};
 /* Screens lie on top of each other, and Back returns to the one below. Passing steps are left out, such as the scanner after it has found something. */
 st.stack = []; const PASSING = ['scan', 'food', 'unlock', 'export'], ONCE = ['add', 'friends', 'receive']; dlg.tabIndex = -1;
 function open(name, args = {}) {
-  const cur = st.dlg, s = st.stack; let y = 0;
+  const cur = st.dlg, s = st.stack; let y = 0, d = cur ? 0 : 1;
   if (cur && cur.args !== args && cur.name !== name) {
-    const i = s.findLastIndex(x => x.args === args || x.name === name && ONCE.includes(name)); if (cur.args.dirty) cur.name === 'food' ? readFood() : cur.name === 'recipe' && readR();
+    const i = s.findLastIndex(x => x.args === args || x.name === name && ONCE.includes(name)); if (cur.args.dirty) cur.name === 'food' ? readFood() : cur.name === 'recipe' && readR(); d = i >= 0 ? -1 : 1;
     if (i >= 0) { if (s[i].args === args) y = s[i].y; s.length = i; } else if (cur.args.dirty || !PASSING.includes(cur.name)) s.push({ ...cur, y: dlg.scrollTop });
   }
-  show(name, args, y);
+  show(name, args, y, d);
 }
 /* The screens are not modal, so the menu bar stays in reach. The page behind them is switched off. */
-function show(name, args, y) { hidePad(); Barcode.stop(); if (ask.open) ask.close(); st.dlg = { name, args }; dlg.innerHTML = D[name](args); view.inert = true; if (!dlg.open) dlg.show(); dlg.focus({ preventScroll: true }); watchBack(); dlg.scrollTop = 0; D[name].after?.(args); if (y) dlg.scrollTop = y; snap(); } // the screen itself takes the focus, not its first button
-function close() { hidePad(); Barcode.stop(); if (ask.open) ask.close(); st.dlg = null; st.stack = []; view.inert = false; if (dlg.open) dlg.close(); dlg.innerHTML = ''; watchBack(); snap(); Ring.grow(); }
-function leave() { const p = st.stack.pop(); p ? show(p.name, p.args, p.y) : close(); }
+function show(name, args, y, d) { const first = !dlg.open; hidePad(); Barcode.stop(); if (ask.open) ask.close(); st.dlg = { name, args }; hush(); Grow.ready(); dlg.innerHTML = D[name](args); view.inert = true; if (!dlg.open) dlg.show(); dlg.focus({ preventScroll: true }); watchBack(); dlg.scrollTop = 0; D[name].after?.(args); if (y) dlg.scrollTop = y; if ($('#rl')) Count.run($('#rl'), 'rl', args); if (!Grow.open(args)) slide(first ? dlg : [...dlg.children], d); snap(); } // the screen itself takes the focus, not its first button
+function close(d = -1) { const was = dlg.open; hidePad(); Barcode.stop(); if (ask.open) ask.close(); st.dlg = null; st.stack = []; hush(); Grow.ready(); view.inert = false; if (dlg.open) dlg.close(); dlg.innerHTML = ''; watchBack(); snap(); counts(Ring.grow()); if (was) slide(view, d); }
+let swiped = false; // a swipe back has moved the screen already
+function leave(drop) { const p = st.stack.pop(), shrink = Grow.lift(!swiped && st.dlg?.args.born, drop); // drop: the row itself is being deleted
+  p ? show(p.name, p.args, p.y) : close(0); if (!shrink()) slide(dlg.open ? [...dlg.children] : view, -1); }
 /* Back asks first when something was changed and not saved. */
 const ask = document.createElement('dialog'); ask.id = 'ask'; ask.tabIndex = -1; ask.setAttribute('aria-labelledby', 'askt'); document.body.append(ask);
 let then = null; // where to go after the question: a tab, or one level back
 /* Leaves all screens for a tab. Anything unsaved is shown first, with the question. */
-function exit(go) { if (!st.dlg) return go(); if (st.dlg.args.dirty) return goBack(go); const i = st.stack.findLastIndex(x => x.args.dirty); if (i >= 0) { const x = st.stack[i]; st.stack.length = i; show(x.name, x.args, x.y); return goBack(go); } close(); go(); }
+function exit(go) { if (!st.dlg) return go(); if (st.dlg.args.dirty) return goBack(go); const i = st.stack.findLastIndex(x => x.args.dirty); if (i >= 0) { const x = st.stack[i]; st.stack.length = i; show(x.name, x.args, x.y); return goBack(go); } close(0); go(); }
 function goBack(go) {
   then = typeof go === 'function' ? go : null; if (!st.dlg) return; if (!st.dlg.args.dirty) return leave(); if (dlg.contains(document.activeElement)) document.activeElement.blur(); hidePad();
   ask.innerHTML = `<div class="stack"><h2 id="askt">${$t('Save changes?')}</h2><p>${$t('You have made changes that are not saved yet.')}</p><button class="go" data-a="asksave">${$t('Save')}</button><button class="del" data-a="askdrop">${$t('Discard changes')}</button><button data-a="askkeep">${$t('Keep editing')}</button></div>`; if (!ask.open) ask.showModal(); ask.focus();
@@ -405,7 +489,7 @@ function watchBack() { if (!window.CloseWatcher) return; watcher?.destroy(); wat
 if (!window.CloseWatcher) document.addEventListener('keydown', e => { if (e.key === 'Escape' && (st.dlg || Menu.on()) && !ask.open) stepBack(); });
 dlg.addEventListener('close', e => { if (e.target === dlg && st.dlg && !dlg.open) close(); });
 const head = (t, extra = '') => `<div class="dh"><button class="ic" data-a="back" aria-label="${$t('Back')}">‹</button><h2 id="dlgt">${t}</h2>${extra}</div>`;
-const live = n => `<div class="live">${[['kcal', 0], [$t('Fat'), 3], [$t('Carbs'), 2], [$t('Protein'), 1]].map(([l, i]) => `<div${i ? ` style="--k:${MAC.find(m => m[2] === i)[4]}"` : ''}><b>${i ? N1(n[i]) : N0(n[0])}</b><small>${lang === 'de' && i === 2 ? $t('Carbs (short)') : l}</small></div>`).join('')}</div>`;
+const live = n => `<div class="live">${[['kcal', 0], [$t('Fat'), 3], [$t('Carbs'), 2], [$t('Protein'), 1]].map(([l, i]) => `<div${i ? ` style="--k:${MAC.find(m => m[2] === i)[4]}"` : ''}><b>${roll('v' + i, n[i], i)}</b><small>${lang === 'de' && i === 2 ? $t('Carbs (short)') : l}</small></div>`).join('')}</div>`;
 
 D.add = a => { a.tab ||= 'search'; const ing = a.recipe;
   return head(ing ? $t('Add ingredient') : $t`Add to ${fmt(st.date, { weekday: 'long' })}`) + `<div class="db">${ing ? '' : `<div class="seg">${[['search', $t('Search')], ['quick', $t('Quick add')]].map(([k, l]) => `<button data-a="tab" data-t="${k}" aria-pressed="${a.tab === k}">${l}</button>`).join('')}</div>`}
@@ -425,7 +509,7 @@ D.portion = a => { if (a.view) a.food = byId(a.food.id) || a.food; const f = a.f
   return head(named(f.name, f.brand || brandOf({ ref: f.id })), mine && !a.recipe ? star({ ...mine, id: f.id }) : '') + `<form id="pf" class="db">${a.scan ? `<div class="stack"><h3>${$t('Nutrition facts')}</h3>${one && one !== 100 ? basis(a.basis, one) : `<p class="m">${$t('Per 100 g')}</p>`}<div id="nf"></div>${all}</div><h3>${$t('Your amount')}</h3>` : '<div id="lv"></div>'}<div class="grid"><label>${$t('Amount')}<input id="amt" ${CALC} value="${I(a.amt)}"></label><label>${$t('Unit')}<select id="unit">${u.map((x, i) => `<option value="${i}" ${i === a.pi ? 'selected' : ''}>${esc(unitName(x[1]))}${x[1] === 'g' || x[1] === 'oz' ? '' : ` (${N1(x[0])} g)`}</option>`).join('')}</select></label>${a.recipe || a.view ? '' : `<label>${$t('Time')}<input type="time" id="ptime" value="${esc(a.t || now())}"></label>`}</div>${a.scan ? '<div id="lv"></div>' : ''}<button class="go">${a.id ? $t('Save') : a.recipe ? $t('Add ingredient') : a.view ? $t('Add to food log') : $t('Add')}</button>${a.id ? `<button type="button" class="del" data-a="delentry">${$t('Delete entry')}</button>` : ''}${a.scan ? '' : all}
 ${r ? `<div><h3>${$t('Ingredients')}, ${$t`${N1(r.servings)} servings`}</h3>${r.items.map(x => `<div class="ent"><span>${named(x.name, brandOf(x))}<br><small>${esc($u(x.u))}</small></span>${kcl(x.n[0])}</div>`).join('')}</div><button type="button" data-a="pickitems">${$t('Add ingredients to my foods')}</button>` : ''}${a.view && mine ? `<div class="pair"><button type="button" data-a="${r ? 'recipe' : 'food'}" data-id="${esc(f.id)}">${$t('Edit')}</button><button type="button" data-a="share">${$t('Share')}</button></div><button type="button" class="del" data-a="delfood">${r ? $t('Delete recipe') : $t('Delete food')}</button>` : ''}</form>`; };
 D.portion.after = a => { liveP(); if (!a.id && !a.scan && !a.view) $('#amt').select(); }; // otherwise the facts stay in view
-function liveP() { const a = st.dlg.args; a.amt = num($('#amt').value); a.pi = +$('#unit').value; a.g = a.amt * a.units[a.pi][0]; const n = scale(a.food.per, a.g); $('#lv').innerHTML = live(n); const s = a.scan ? scale(a.food.per, a.basis === 'p' ? a.food.ps[0][0] : 100) : n; if (a.scan) $('#nf').innerHTML = live(s); $('#ln').innerHTML = nutRows(s); }
+function liveP() { const a = st.dlg.args; a.amt = num($('#amt').value); a.pi = +$('#unit').value; a.g = a.amt * a.units[a.pi][0]; const n = scale(a.food.per, a.g); $('#lv').innerHTML = live(n); Count.run($('#lv'), 'lv', a); const s = a.scan ? scale(a.food.per, a.basis === 'p' ? a.food.ps[0][0] : 100) : n; if (a.scan) { $('#nf').innerHTML = live(s); Count.run($('#nf'), 'nf', a); } $('#ln').innerHTML = nutRows(s); }
 D.quickedit = a => head($t('Edit entry')) + `<form id="qe" class="db"><label>${$t('Name')}<input id="en" value="${esc(a.e.name)}"></label><div class="grid">${[[$t('Calories'), 0], [$t('Fat') + ', g', 3], [$t('Carbs') + ', g', 2], [$t('Protein') + ', g', 1]].map(([l, i]) => `<label><span>${dot(i)}${l}</span><input id="e${i}" ${CALC} value="${I(a.e.n[i])}"></label>`).join('')}<label>${$t('Time')}<input type="time" id="et" value="${esc(a.e.t)}"></label></div><button class="go">${$t('Save')}</button><button type="button" class="del" data-a="delentry">${$t('Delete entry')}</button></form>`;
 D.copy = () => { const l = Object.keys(Store.data.days).filter(d => d !== st.date && E.totals(day(d))[0]).sort().reverse().slice(0, 30); return head($t`Copy into ${fmt(st.date)}`) + `<div class="db">${l.length ? l.map(d => { const t = E.totals(day(d)); return `<button class="ent" data-a="docopy" data-d="${d}"><span>${fmt(d, { weekday: 'long', day: 'numeric', month: 'short' })}<br><small>${esc(Object.values(day(d).entries).filter(Boolean).map(e => e.name).slice(0, 4).join(', '))}</small></span><span class="k">${N0(t[0])}</span></button>`; }).join('') : `<p class="empty">${$t('No other day has food logged yet.')}</p>`}</div>`; };
 /* Nutrient fields show 100 g or one portion. a.x holds the exact values per 100 g, so switching back and forth never rounds them away. */
@@ -438,22 +522,22 @@ const marks = id => { const { fav, uses, used } = Store.data.foods[id] || {}; re
 const foodOf = a => { const per = NUT.map((_, i) => a.x[i] || 0), code = a.code || Store.data.foods[a.id]?.code; if (!per[0]) per[0] = per[1] * 4 + per[2] * 4 + per[3] * 9; return { name: a.br ? a.br + ' ' + a.nm : a.nm, ...(a.br ? { brand: a.br } : {}), per, ps: [[a.g, a.sn || $t('1 portion')], ...(Store.data.foods[a.id]?.ps || []).slice(1)], ...(code ? { code } : {}), ...marks(a.id) }; };
 function readFood() { const a = st.dlg.args, g = num($('#fg').value), base = a.basis === 'p' ? g : 100; if (!(g > 0)) { $('#ferr').textContent = $t('Enter the portion size in grams or millilitres.'); return false; }
   a.g = g; a.nm = $('#fn').value.trim(); a.br = $('#fb').value.trim(); a.sn = $('#fs').value.trim(); NUT.forEach((_, i) => { const v = $('#f' + i).value.trim(); if (v !== a.shown[i] || base !== a.base) a.x[i] = v ? Math.max(0, num(v)) * (i === SODIUM ? SALT : 1) / base * 100 : null; a.shown[i] = v; }); a.base = base; return true; }
-D.recipe = a => { a.r ||= a.id ? JSON.parse(JSON.stringify(byId(a.id).recipe)) : { name: '', servings: 1, cooked: null, items: [] }; const r = a.r, c = recipeCalc(r), s = c.ps[0][0]; return head(a.id ? `<span class="vh">${$t('Edit recipe')}</span>` : $t('New recipe')) + `<form id="rf" class="db"><label>${$t('Name')}<input id="rn" value="${esc(r.name)}"></label><div class="grid"><label>${$t('Servings')}<input id="rs" ${CALC} value="${I(r.servings)}"></label><label>${$t('Cooked weight, g (optional)')}<input id="rc" ${CALC} value="${I(r.cooked || '')}" placeholder="${N0(r.items.reduce((q, i) => q + i.g, 0))}"></label></div><h3>${$t('Per serving')}</h3><div id="rl">${live(scale(c.per, r.items.length ? s : 0))}</div><div>${r.items.map((x, i) => `<div class="rowx"><div class="ent"><span>${named(x.name, brandOf(x))}<br><small>${esc($u(x.u))}</small></span>${kcl(x.n[0])}</div><button type="button" class="ic" data-a="rmitem" data-i="${i}" aria-label="${$t`Remove ${esc(x.name)}`}">×</button></div>`).join('') || `<p class="empty">${$t('No ingredients yet.')}</p>`}</div><button type="button" data-a="additem">${$t('Add ingredient')}</button><p class="err" id="rerr" role="alert"></p><button class="go">${$t('Save recipe')}</button></form>`; };
+D.recipe = a => { a.r ||= a.id ? JSON.parse(JSON.stringify(byId(a.id).recipe)) : { name: '', servings: 1, cooked: null, items: [] }; const r = a.r, c = recipeCalc(r), s = c.ps[0][0]; return head(a.id ? `<span class="vh">${$t('Edit recipe')}</span>` : $t('New recipe')) + `<form id="rf" class="db"><label>${$t('Name')}<input id="rn" value="${esc(r.name)}"></label><div class="grid"><label>${$t('Servings')}<input id="rs" ${CALC} value="${I(r.servings)}"></label><label>${$t('Cooked weight, g (optional)')}<input id="rc" ${CALC} value="${I(r.cooked || '')}" placeholder="${N0(r.items.reduce((q, i) => q + i.g, 0))}"></label></div><h3>${$t('Per serving')}</h3><div id="rl">${live(scale(c.per, r.items.length ? s : 0))}</div><div id="ri">${r.items.map((x, i) => `<div class="rowx"><div class="ent"><span>${named(x.name, brandOf(x))}<br><small>${esc($u(x.u))}</small></span>${kcl(x.n[0])}</div><button type="button" class="ic" data-a="rmitem" data-i="${i}" aria-label="${$t`Remove ${esc(x.name)}`}">×</button></div>`).join('') || `<p class="empty">${$t('No ingredients yet.')}</p>`}</div><button type="button" data-a="additem">${$t('Add ingredient')}</button><p class="err" id="rerr" role="alert"></p><button class="go">${$t('Save recipe')}</button></form>`; };
 const readR = () => { const r = st.dlg.args.r; r.name = $('#rn').value.trim(); r.servings = Math.max(.1, num($('#rs').value) || 1); r.cooked = num($('#rc').value) || null; return r; };
 /* All foods or recipes of one's own, searchable and sorted. The numbers are those of one portion, as in the list. */
 const SORT = { used: ['Most used', -1], recent: ['Recently used', -1], name: ['Name', 1], brand: ['Brand', 1], kcal: ['Calories', -1], protein: ['Protein', -1], fat: ['Fat', -1] };
 const sortOf = k => { const v = prefs().sort?.[k]; return Array.isArray(v) && SORT[v[0]] ? v : ['name', 1]; };
 const sortBar = k => { const [by, dir] = sortOf(k); return `<span class="btn sel">${ICON.sort}<span>${$t(SORT[by][0])}</span><select id="sort" aria-label="${$t('Sort by')}">${Object.keys(SORT).filter(x => x !== 'brand' || k === 'food').map(x => `<option value="${x}" ${x === by ? 'selected' : ''}>${$t(SORT[x][0])}</option>`).join('')}</select></span>${dirBtn(dir)}`; };
-const dirBtn = dir => `<button class="ic" data-a="sortdir" aria-label="${dir > 0 ? $t('Ascending') : $t('Descending')}">${dir > 0 ? ICON.up : ICON.down}</button>`;
-function setSort(by, dir) { const k = st.dlg.args.k; Store.set('me', 'prefs', { ...prefs(), sort: { ...prefs().sort, [k]: [by, dir] } }); const b = $('#sbar'); b.querySelector('.sel span').textContent = $t(SORT[by][0]); b.querySelector('[data-a=sortdir]').outerHTML = dirBtn(dir); listRows(); } // the selection field itself stays, or the iPhone opens its menu again
+const dirName = dir => dir > 0 ? $t('Ascending') : $t('Descending'), dirBtn = dir => `<button class="ic" data-a="sortdir"${dir > 0 ? ' data-up' : ''} aria-label="${dirName(dir)}">${ICON.down}</button>`; // the arrow turns
+function setSort(by, dir) { const k = st.dlg.args.k; Store.set('me', 'prefs', { ...prefs(), sort: { ...prefs().sort, [k]: [by, dir] } }); const b = $('#sbar'); b.querySelector('.sel span').textContent = $t(SORT[by][0]); const s = b.querySelector('[data-a=sortdir]'); s.toggleAttribute('data-up', dir > 0); s.setAttribute('aria-label', dirName(dir)); listRows(); } // the selection field itself stays, or the iPhone opens its menu again
 const onlyFav = on => `<button class="ic star" data-a="listfav" aria-pressed="${!!on}" aria-label="${$t('Only favorites')}">${ICON.star}</button>`;
-D.list = a => head(a.k === 'recipe' ? $t('Recipes') : $t('Foods')) + `<div class="db"><input id="lq" type="search" placeholder="${$t('Search')}" aria-label="${$t('Search')}" autocomplete="off" value="${esc(a.q || '')}"><div class="sbar" id="sbar">${sortBar(a.k)}${onlyFav(a.fav)}</div><div id="lres"></div></div>`;
+D.list = a => head(a.k === 'recipe' ? $t('Recipes') : $t('Foods')) + `<div class="db"><input id="lq" type="search" placeholder="${$t('Search')}" aria-label="${$t('Search')}" autocomplete="off" value="${esc(a.q || '')}"><div class="sbar" id="sbar">${sortBar(a.k)}${onlyFav(a.fav)}</div><div id="lres" class="rows"></div></div>`;
 D.list.after = () => listRows();
 function listRows() {
   const a = st.dlg.args; a.q = $('#lq').value; const q = fold(a.q.trim()).split(/\s+/), [by, dir] = sortOf(a.k), one = i => f => f.per[i] * portionOf(f), val = { used: f => f.uses || 0, recent: f => f.used || 0, kcal: one(0), protein: one(1), fat: one(3) }[by], abc = (x, y) => x.localeCompare(y, lang, { numeric: true });
   const l = own().filter(f => !!f.recipe === (a.k === 'recipe') && (!a.fav || f.fav) && q.every(w => fold(f.name).includes(w))).map(f => ({ f, v: val ? val(f) : 0 }));
   l.sort((x, y) => (by === 'name' ? dir * abc(x.f.name, y.f.name) : by === 'brand' ? !x.f.brand - !y.f.brand || dir * abc(x.f.brand || '', y.f.brand || '') : dir * (x.v - y.v)) || abc(x.f.name, y.f.name)); // foods without a brand always come last
-  $('#lres').innerHTML = foodRows(l.map(x => x.f)) || `<p class="empty">${a.fav && !a.q.trim() ? noFav() : $t('No match.')}</p>`;
+  const flow = Flow($('#lres')); $('#lres').innerHTML = foodRows(l.map(x => x.f)) || `<p class="empty">${a.fav && !a.q.trim() ? noFav() : $t('No match.')}</p>`; flow.after();
 }
 /* Brings an open list or detail screen up to date after a food has changed. */
 function refresh() {
@@ -582,7 +666,7 @@ function readBackup(text) {
 }
 
 /* ---------- actions ---------- */
-const del = a => { const { id } = a, d = a.date, e = day(d)?.entries[id]; Store.patchDay(d, { entries: { [id]: null } }); const back = tally([e], -1); leave(); toast($t`Deleted ${e.name}`, () => { Store.patchDay(d, { entries: { [id]: e } }); back(); }); };
+const del = a => { const { id } = a, d = a.date, e = day(d)?.entries[id]; leave(true); Store.patchDay(d, { entries: { [id]: null } }); const back = tally([e], -1); toast($t`Deleted ${e.name}`, () => { Store.patchDay(d, { entries: { [id]: e } }); back(); }); };
 const logToday = e => addEntries([e], today(), $t`${e.name} added to today’s food log`);
 function delFood(id) { const f = Store.data.foods[id]; Store.del('foods', id); refresh(); toast($t`Deleted ${f.name}. Logged entries stay.`, () => { saveFood(id, f); refresh(); }); }
 function saveFood(id, f) { return Store.set('foods', id, f); }
@@ -591,11 +675,11 @@ const act = {
   sendlink: async () => { const a = st.dlg.args; if (!a.link) return; try { await navigator.share({ title: 'MacroScore', url: a.link }); } catch (e) { if (e.name !== 'AbortError') toast($t('Sending did not work. Please copy the link.')); } },
   copylink: async () => { const t = st.dlg?.args.link || st.gift?.link; if (t) toast(await copy(t) ? $t('Link copied') : $t('The browser refused to copy the link.')); },
   receive: () => open('receive'), addmenu: () => Menu.flip(),
-  saveshared: () => { const { r, inbox } = st.dlg.args, mine = own(), done = m => { if (inbox) Friends.drop(inbox); close(); goTab('foods'); toast(m); };
+  saveshared: () => { const { r, inbox } = st.dlg.args, mine = own(), done = m => { if (inbox) Friends.drop(inbox); close(0); goTab('foods'); toast(m); };
     if (!r.items) { if (mine.some(f => !f.recipe && Share.same(f, r))) return done($t('You already have this food')); const { code, ...f } = r; saveFood(uid(), code && !mine.some(x => Barcode.same(x.code, code)) ? r : f); return done($t('Food saved')); }
     const c = recipeCalc(r); if (mine.some(f => f.recipe && Share.same(f.recipe, r))) return done($t('You already have this recipe')); saveFood(uid(), { name: r.name, per: c.per, ps: c.ps, recipe: r }); done($t('Recipe saved')); },
-  view: b => open('portion', { food: { id: b.dataset.id }, view: true }), logit: b => { const f = Store.data.foods[b.dataset.id], g = portionOf(f); Rows.shut(); logToday({ name: f.name, g, u: `1 × ${f.ps?.[0]?.[1] || '100 g'}`, n: scale(f.per, g), ref: b.dataset.id }); },
-  fav: b => { const id = b.dataset.id, { fav, ...f } = Store.data.foods[id]; saveFood(id, fav ? f : { ...f, fav: true }); refresh(); }, rmfood: b => delFood(b.dataset.id), sortdir: () => { const [by, dir] = sortOf(st.dlg.args.k); setSort(by, -dir); $('#sbar [data-a=sortdir]').focus({ preventScroll: true }); },
+  view: b => { Grow.from(b); open('portion', { food: { id: b.dataset.id }, view: true }); }, logit: b => { const f = Store.data.foods[b.dataset.id], g = portionOf(f); Rows.shut(); logToday({ name: f.name, g, u: `1 × ${f.ps?.[0]?.[1] || '100 g'}`, n: scale(f.per, g), ref: b.dataset.id }); },
+  fav: b => { const id = b.dataset.id, { fav, ...f } = Store.data.foods[id]; saveFood(id, fav ? f : { ...f, fav: true }); refresh(); if (!calm.matches) (dlg.open ? dlg : view).querySelector(`.star[data-id="${CSS.escape(id)}"] svg`)?.animate([{ transform: 'scale(.78)' }, { transform: fav ? 'none' : 'scale(1.14)', offset: .6 }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); }, rmfood: b => delFood(b.dataset.id), sortdir: () => { const [by, dir] = sortOf(st.dlg.args.k); setSort(by, -dir); $('#sbar [data-a=sortdir]').focus({ preventScroll: true }); },
   listfav: b => { const a = st.dlg.args; a.fav = !a.fav; b.setAttribute('aria-pressed', a.fav); listRows(); }, togfav,
   friends: () => open('friends'), privacy: () => { if ($('#fname')) st.dlg.args.fname = $('#fname').value; open('privacy'); },
   invite: async b => { const a = st.dlg?.args; try { const c = await during(b, Friends.invite); if (st.dlg?.args === a) open('invite', { link: Share.base() + '#f=' + c }); } catch (e) { toast(netError(e)); } },
@@ -612,15 +696,16 @@ const act = {
   undo: () => { undoFn?.(); undoFn = null; $('#toast').className = ''; },
   tab: b => open('add', { ...st.dlg.args, tab: b.dataset.t }),
   back: goBack, askkeep: () => ask.close(), askdrop: () => { ask.close(); if (!then) return leave(); st.dlg.args.dirty = false; exit(then); }, asksave: () => { const a = st.dlg.args, go = then; ask.close(); dlg.querySelector('form').requestSubmit(); if (go && st.dlg?.args !== a) exit(go); }, screen: b => open(b.dataset.n, b.dataset.k ? { k: b.dataset.k } : {}),
-  pick: b => { const f = $('#res').list[b.dataset.i], a = st.dlg.args; open('portion', { food: { id: f.id, name: f.name, brand: f.brand, per: f.per, ps: f.ps }, q: a.q, recipe: a.recipe }); },
-  recent: b => { const e = $('#res').list[b.dataset.i], a = st.dlg.args; open('portion', { ...fromEntry(e), recipe: a.recipe }); },
+  pick: b => { const f = $('#res').list[b.dataset.i], a = st.dlg.args; Grow.from(b); open('portion', { food: { id: f.id, name: f.name, brand: f.brand, per: f.per, ps: f.ps }, q: a.q, recipe: a.recipe }); },
+  recent: b => { const e = $('#res').list[b.dataset.i], a = st.dlg.args; Grow.from(b); open('portion', { ...fromEntry(e), recipe: a.recipe }); },
   again: b => { const e = $('#res').list[b.dataset.i], r = st.dlg.args.recipe, x = { name: e.name, g: e.g, u: e.u, n: [...e.n], ...(e.ref ? { ref: e.ref } : {}) }; if (r) { r.r.items.push(x); r.dirty = true; return open('recipe', r); } addEntries([x]); },
-  edit: b => { const e = day(st.date).entries[b.dataset.id]; if (e.quick) return open('quickedit', { id: b.dataset.id, date: st.date, e }); open('portion', { ...fromEntry(e), id: b.dataset.id, date: st.date, t: e.t }); },
+  edit: b => { const e = day(st.date).entries[b.dataset.id]; Grow.from(b); if (e.quick) return open('quickedit', { id: b.dataset.id, date: st.date, e }); open('portion', { ...fromEntry(e), id: b.dataset.id, date: st.date, t: e.t }); },
   delentry: () => del(st.dlg.args),
   docopy: b => { const l = Object.values(day(b.dataset.d).entries).filter(Boolean).map(({ at, ...e }) => ({ ...e, n: [...e.n] })); close(); addEntries(l); },
   food: b => open('food', { id: b.dataset.id, name: b.dataset.name, back: st.dlg?.name === 'add', recipe: b.dataset.id ? undefined : st.dlg?.args.recipe }), recipe: b => open('recipe', { id: b.dataset.id }), list: b => open('list', { k: b.dataset.k, fav: st.fav[b.dataset.k] }),
-  delfood: () => { const { id } = st.dlg.args.food; leave(); delFood(id); },
-  additem: () => { readR(); open('add', { recipe: st.dlg.args }); }, rmitem: b => { readR().items.splice(+b.dataset.i, 1); st.dlg.args.dirty = true; open('recipe', st.dlg.args); },
+  delfood: () => { const { id } = st.dlg.args.food; leave(true); delFood(id); },
+  additem: () => { readR(); open('add', { recipe: st.dlg.args }); }, rmitem: b => { const a = st.dlg.args, i = +b.dataset.i, el = b.closest('.rowx'), p = Fold.pose(el), [x] = readR().items.splice(i, 1), again = () => { const y = dlg.scrollTop; open('recipe', a); dlg.scrollTop = y; return $('#ri'); }; a.dirty = true; const box = again(); if (!calm.matches) { box.insertBefore(el, box.children[i] || null); Fold.shut(el, p); }
+    toast($t`Deleted ${x.name}`, () => { const on = st.dlg?.args === a; if (on) readR(); a.r.items.splice(Math.min(i, a.r.items.length), 0, x); if (on) Fold.grow(again().querySelectorAll('.rowx')[Math.min(i, a.r.items.length - 1)]); }, a); },
   apply: () => { const l = last(); saveProgram(P(), l.trend, l.tdee); toast($t('Targets updated')); },
   keep: () => { const l = last(); saveProgram(P(), l.trend, l.tdee, programs().at(-1).week); toast($t('Current targets kept')); },
   coached: () => { const p = { ...P(), manual: false }, l = last(); Store.set('me', 'profile', p); saveProgram(p, l.trend, l.tdee); close(); toast($t('Coached targets restored')); },
@@ -669,7 +754,7 @@ const submit = {
     saveProgram(p, p.kg, e); Store.patchDay(today(), { weight: p.kg }); Store.set('me', 'counted', { at: Date.now() }); await Store.set('me', 'profile', p); render(true); if (st.gift) { open(st.gift.v ? 'connect' : 'shared', st.gift); st.gift = null; } toast($t`Your starting target is ${N0(avgOf(programs().at(-1).week))} kcal a day`); } catch (e) { fail('#serr', e); } }
 };
 const readGoalAs = b => { const o = Store.data.me; Store.data.me = { profile: b }; try { return readGoal({ ...b, kgNow: b.kg }); } finally { Store.data.me = o; } };
-document.addEventListener('input', e => { const i = e.target.id; if (i === 'q') results(); if (i === 'lq') listRows(); if (i === 'sort') return; if (i === 'amt' || i === 'unit') liveP(); if ((i === 'rs' || i === 'rc') && st.dlg) { const r = readR(), c = recipeCalc(r); $('#rl').innerHTML = live(scale(c.per, r.items.length ? c.ps[0][0] : 0)); } if (e.target === padFor) padNow(); snap(); });
+document.addEventListener('input', e => { const i = e.target.id; if (i === 'q') results(); if (i === 'lq') listRows(); if (i === 'sort') return; if (i === 'amt' || i === 'unit') liveP(); if ((i === 'rs' || i === 'rc') && st.dlg) { const r = readR(), c = recipeCalc(r); $('#rl').innerHTML = live(scale(c.per, r.items.length ? c.ps[0][0] : 0)); Count.run($('#rl'), 'rl', st.dlg.args); } if (e.target === padFor) padNow(); snap(); });
 document.addEventListener('change', e => { const t = e.target;
   if (t.id === 'dpick' && isDate(t.value) && t.value <= today() && t.value >= SINCE) { t.blur(); st.date = t.value; render(true); }
   if (t.id === 'sort') { t.blur(); return setSort(t.value, SORT[t.value][1]); }
@@ -683,7 +768,7 @@ document.addEventListener('change', e => { const t = e.target;
 /* ---------- swiping a food: far enough to the right marks a favorite, to the left uncovers log and delete ---------- */
 const EDGE = 22; // a touch this close to the left edge means Back
 const Rows = (() => {
-  const LEFT = 98, FAR = 76, RIGHT = 182, KEEP = 24, calm = matchMedia('(prefers-reduced-motion:reduce)'); let g = null, open = null, eat = 0; // open: the row that stays uncovered
+  const LEFT = 98, FAR = 76, RIGHT = 182, KEEP = 24; let g = null, open = null, eat = 0; // open: the row that stays uncovered
   const front = el => el.querySelector('.itf'), at = () => dlg.open ? dlg.scrollTop : scrollY;
   function put(el, x, glide) { const f = front(el); f.style.transition = glide && !calm.matches ? 'transform .24s cubic-bezier(.2,.8,.2,1)' : 'none'; f.style.transform = x ? `translateX(${x}px)` : ''; if (x) { el.classList.toggle('sl', x > 0); el.classList.toggle('sr', x < 0); } else setTimeout(() => { if (!f.style.transform) el.classList.remove('sl', 'sr', 'arm'); }, 260); el.querySelector('.un.r').inert = !(glide && x < 0); }
   function settle(el, x) { put(el, x, true); if (x) open = { el, x, top: at() }; else if (open?.el === el) open = null; }
@@ -711,7 +796,7 @@ const Rows = (() => {
 
 /* ---------- the menu bar: a raised step that follows the selected tab, and swiping ---------- */
 const Tabs = (() => {
-  const nav = $('#nav'), links = [...nav.querySelectorAll('a')], ids = links.map(a => a.hash.slice(1)), RISE = 9, calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const nav = $('#nav'), links = [...nav.querySelectorAll('a')], ids = links.map(a => a.hash.slice(1)), RISE = 9;
   for (const a of links) a.innerHTML = ICON[a.hash.slice(1)];
   nav.insertAdjacentHTML('afterbegin', '<svg id="wave" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="a"/><stop offset="1" class="b"/></linearGradient></defs><path class="bg"/><path class="hi" fill="url(#wg)"/></svg>'); const [bg, hi] = nav.querySelectorAll('#wave path');
   let at = 0, frame = 0;
@@ -726,7 +811,6 @@ const Tabs = (() => {
   }
   function glide(to) { cancelAnimationFrame(frame); if (calm.matches || !nav.clientWidth) return draw(to); const from = at, t0 = performance.now(), step = t => { const q = Math.min(1, Math.max(0, (t - t0) / 340)); draw(from + (to - from) * (1 - (1 - q) ** 3)); if (q < 1) frame = requestAnimationFrame(step); }; frame = requestAnimationFrame(step); }
   let index = 0;
-  const slide = (el, d) => { if (!calm.matches && d) el.animate([{ transform: `translateX(${d * 36}px)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.7,.3,1)' }); };
   function show(r, moved) { const i = ids.indexOf(r), d = Math.sign(i - index); index = i; if (!moved) { cancelAnimationFrame(frame); return requestAnimationFrame(() => draw(index)); } glide(i); slide(view, d); }
   new ResizeObserver(() => { cancelAnimationFrame(frame); draw(index); }).observe(nav);
 
@@ -763,16 +847,27 @@ const Tabs = (() => {
   }, { passive: false });
   document.addEventListener('touchend', e => {
     if (!s) return; const { mode, q, v } = s; s = null; if (mode !== 'back') return; if (e.cancelable) e.preventDefault(); still();
-    if (!far(q, v)) { if (!dlg.open) glide(index); return; } if (!dlg.open) return backTab(); goBack(); if (!ask.open) slide(dlg.open ? dlg : view, -1);
+    if (!far(q, v)) { if (!dlg.open) glide(index); return; } if (!dlg.open) return backTab(); swiped = true; try { goBack(); } finally { swiped = false; }
   }, { passive: false });
   document.addEventListener('touchcancel', () => { if (s?.mode === 'back') { still(); glide(index); } s = null; });
   return { show };
 })();
+/* The highlight of a choice slides from the old one to the new one, also when the page has been drawn again in between. */
+{
+  const ALL = '.chips,.seg,.wk', on = g => g.querySelector('input[type=radio]:checked+span,button[aria-pressed=true],button[aria-current]'), pick = g => g.matches('.seg') ? '::after' : '::before', key = g => g.className + (g.querySelector('input')?.name || g.querySelector('[data-d]')?.dataset.d || ''); let mem = null;
+  const box = g => { const el = on(g); if (!el) return null; const a = g.getBoundingClientRect(), b = el.getBoundingClientRect(), c = getComputedStyle(el, pick(g)), [x, y = 0] = (c.translate === 'none' ? '0 0' : c.translate).split(' ').map(parseFloat); return { el, x: b.left - a.left + x, y: b.top - a.top + y, w: parseFloat(c.width), h: parseFloat(c.height) }; };
+  const note = e => { const g = e.target.closest?.(ALL); mem = g && !g.querySelector('[type=checkbox]') ? { k: key(g), b: box(g) } : null; };
+  const play = () => { const m = mem; mem = null; if (!m?.b || calm.matches) return; const g = [...document.querySelectorAll(ALL)].find(g => key(g) === m.k), n = g && box(g); if (!n || Math.abs(n.x - m.b.x) + Math.abs(n.y - m.b.y) < 1) return; n.el.animate([{ translate: `${m.b.x - n.x}px ${m.b.y - n.y}px`, width: m.b.w + 'px', height: m.b.h + 'px' }, { translate: '0px 0px', width: n.w + 'px', height: n.h + 'px' }], { duration: 240, easing: GLIDE, pseudoElement: pick(g) }); };
+  document.addEventListener('pointerdown', note, true); document.addEventListener('keydown', note, true); document.addEventListener('change', play); document.addEventListener('click', e => { if (e.target.closest?.('.seg,.wk') || !e.target.isConnected) play(); });
+}
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false }); // the app is never zoomed, Safari ignores the viewport setting
 
 /* ---------- render, routing ---------- */
 const V = { today: vToday, trends: vTrends, plan: vPlan, foods: vFoods, profile: vProfile };
-let dirty = false, shown = '';
+let dirty = false, shown = '', shownDay = '';
+const counts = wait => Count.run(view, 'view', shown + shownDay, wait);
+/* Another day comes in from its side; the arrows, the buttons and the week stay, unless the week changes. */
+function turnDay(from) { slide([$('.pick h1'), $('#view .plate'), ...view.querySelectorAll('.mac>div:not(.addl),#view>section:not(:first-child)'), E.monday(from) === E.monday(st.date) ? null : $('.wk')], from < st.date ? 1 : -1); }
 const route = () => V[location.hash.slice(1)] ? location.hash.slice(1) : 'today';
 const editing = () => view.contains(document.activeElement) && document.activeElement.matches('input:not([type=radio],[type=checkbox],[type=file]),select,textarea');
 const formOpen = () => view.querySelector('form[data-touched]');
@@ -781,7 +876,7 @@ function render(force) {
   const setup = !P() || !programs().length, r = setup ? 'setup' : route(), y = scrollY, f = document.activeElement?.closest?.('#view [data-a]'), key = f && `#view [data-a="${f.dataset.a}"]${['d', 'id', 'n', 'k'].map(k => f.dataset[k] ? `[data-${k}="${f.dataset[k]}"]` : '').join('')}`;
   $('#nav').hidden = setup; document.querySelectorAll('nav a').forEach(a => a.hash.slice(1) === r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (!setup) Tabs.show(r, shown && shown !== 'setup' && shown !== r);
   if (setup && shown === 'setup' && !force) return;
-  const menu = Menu.on(), same = r === shown; view.innerHTML = setup ? vSetup() : V[r](); if (r === 'trends') drawTrends(); if (r !== shown) scrollTo(0, 0); else scrollTo(0, y); shown = r; if (menu) same ? Menu.flip() : watchBack(); if (!setup) { Ring.icon(); Ring.grow(); } if (key) $(key)?.focus({ preventScroll: true }); snap();
+  const menu = Menu.on(), same = r === shown, was = shownDay, held = !same || setup || dlg.open ? null : r === 'foods' ? Flow(view) : r === 'today' && was === st.date ? Fold.log() : null; view.innerHTML = setup ? vSetup() : V[r](); if (r === 'trends') drawTrends(); if (r !== shown) scrollTo(0, 0); else scrollTo(0, y); shown = r; shownDay = st.date; held?.after(); if (same && r === 'today' && was !== st.date && !dlg.open) turnDay(was); if (menu) same ? Menu.flip() : watchBack(); if (!setup) { Ring.icon(); const wait = Ring.grow(); if (!dlg.open) counts(wait); } if (key) $(key)?.focus({ preventScroll: true }); snap();
 }
 view.addEventListener('input', e => { const f = e.target.closest('#gform,#sform'); if (f) f.dataset.touched = 1; });
 document.addEventListener('focusout', () => setTimeout(() => dirty && render()));
@@ -801,7 +896,7 @@ function restore() {
 /* Shows what a notification was about. The preview asks before anything is added. */
 async function openNews(m) {
   if (!P() || !Friends.me()) return; const find = () => Object.entries(Friends.me().inbox).find(x => x[1].m === m); if (m && !find()) try { await Friends.check(); } catch { }
-  const x = m && find(); if (x) open('shared', { r: x[1].item, from: x[1].from, inbox: x[0] }); else { if (!m) Friends.check().catch(() => { }); if (st.dlg?.args.dirty) return; if (dlg.open) close(); goTab('foods'); }
+  const x = m && find(); if (x) open('shared', { r: x[1].item, from: x[1].from, inbox: x[0] }); else { if (!m) Friends.check().catch(() => { }); if (st.dlg?.args.dirty) return; if (dlg.open) close(0); goTab('foods'); }
 }
 function startFriends() {
   const pairing = () => ['friends', 'invite'].includes(st.dlg?.name);

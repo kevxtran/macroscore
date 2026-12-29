@@ -357,7 +357,7 @@ async function scan() {
   if (code && st.dlg?.args === a) found(code);
 }
 async function camera() {
-  const a = st.dlg.args, box = $('#cam'); box.className = 'cam on'; box.innerHTML = '<video id="vid" playsinline muted></video>'; $('#cmsg').textContent = a.shared ? $t('Hold the whole QR code inside the frame.') : $t('Hold the barcode inside the frame.');
+  const a = st.dlg.args, box = $('#cam'); box.className = a.shared ? 'cam on sq' : 'cam on'; box.innerHTML = '<video id="vid" playsinline muted></video>'; $('#cmsg').textContent = a.shared ? $t('Hold the whole QR code inside the frame.') : $t('Hold the barcode inside the frame.');
   try { const c = await Barcode.live($('#vid'), !a.recipe && Share.find); if (c && st.dlg?.args === a) found(c); }
   catch (e) {
     Barcode.stop(); if (!box.isConnected) return; box.className = 'cam'; box.innerHTML = `<button class="go" data-a="camera">${$t('Start camera')}</button>`;

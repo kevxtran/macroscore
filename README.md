@@ -38,4 +38,4 @@ With a free Apple ID the app stops opening after 7 days: press Run again to rene
 ### Without a Mac
 In the GitHub repository, start "Build iPhone app" in its Actions tab, and download the unsigned `SteadyPlate.ipa`. A sideloading tool on a Windows PC can then sign and install it with your Apple ID.
 
-Barcode data: Open Food Facts, Open Database License. Barcode reader: ZXing, Apache License 2.0. Font: Instrument Sans, SIL Open Font License.
+Barcode data: Open Food Facts, Open Database License. Barcode reader: ZXing, Apache License 2.0. Font: Archivo, SIL Open Font License.

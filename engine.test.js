@@ -45,3 +45,4 @@ console.log('ok');
   A(E.game({ ...days, '2026-12-23': day(.1) }, () => g, '2026-12-23').week === 100, 'an unfinished day does not lower the week');
   A(E.game(days, () => g, '2026-12-24').xp === r.xp, 'points stay'); console.log('MacroScore: ok, 80% of every target =', at(.8), ', 50% =', at(.5), ', 120% =', at(1.2));
 }
+require('./backup.test.js');

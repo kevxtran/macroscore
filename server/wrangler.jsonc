@@ -6,7 +6,10 @@
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": false }, // no request logs
-  "vars": { "ORIGINS": "https://kevxtran.github.io,plate://app", "REGION": "eu" },
+  "vars": {
+    "ORIGINS": "https://kevxtran.github.io,plate://app", "REGION": "eu",
+    "PER_MINUTE": "90", "PER_DAY": "5000", "ROWS_PER_DAY": "5000" // per internet connection; the free plan has 100,000 a day of each in total
+  },
   "durable_objects": { "bindings": [{ "name": "BOX", "class_name": "Mailbox" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Mailbox"] }],
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 90, "period": 60 } }]

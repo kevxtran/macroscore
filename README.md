@@ -18,7 +18,7 @@ Recipes and foods can be sent as a link or QR code (`share.js`). The content is 
 
 Friends (`friends.js`, `server/`) is optional and needs a small Cloudflare Worker. Two devices pair with a one-time invitation and then exchange messages encrypted on the device (ECDH P-256, HKDF, AES-256-GCM). The server keeps random mailbox addresses, hashes of write tokens and encrypted messages for at most 30 days. The feature is hidden while `SERVER` in `crypt.js` is empty. Notifications use Web Push without content: the push service only learns that something arrived, and `sw.js` fetches and decrypts it on the device. The server makes its own push key on first use.
 
-Set up the server: in the Cloudflare dashboard, create a Worker from this repository with the root directory `server` and the name `macroscore`. Then put its address into `SERVER` in `crypt.js`. Try it locally with `npm install && npm run dev` in `server/`. Mailboxes are kept in the EU (`REGION` in `server/wrangler.jsonc`).
+Set up the server: in the Cloudflare dashboard, create a Worker from this repository with the root directory `server` and the name `macroscore`. Then put its address into `SERVER` in `crypt.js`. Try it locally with `npm install && npm run dev` in `server/`. Mailboxes are kept in the EU (`REGION` in `server/wrangler.jsonc`). The same file holds the limits per internet connection: requests per minute and per day, and stored rows per day.
 
 ## iPhone app (`ios/`)
 Everything runs on the phone. The network is used only to look up a scanned barcode in Open Food Facts. After changing the web files, run `ios/sync_web.sh`.

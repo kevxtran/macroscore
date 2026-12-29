@@ -8,13 +8,16 @@ A private macro tracker. Each person's diary stays in their own browser or insta
 - **Network:** a Content Security Policy allows only the app's own files and Open Food Facts, which receives the barcode of a product that is new or has no brand yet. The host can see that someone opened the app, as with any website.
 - **Offline:** `sw.js` keeps a copy of the app's files, never of diary data. Updates apply after the app is fully closed and reopened.
 
-Source: `app.js` (screens), `engine.js` (expenditure, trend and target maths), `store.js`, `charts.js`, `barcode.js`, `share.js` (recipes in links and QR codes), `backup.js` (checks backups before they are restored), `foods.json` (USDA SR28, public domain, made by `build_foods.py`). `i18n.js` holds the German text, German names of common foods and German search words; the key is the English text in `app.js`. Internal names (`steady-plate` in the database and in backups, `SteadyPlate` in the iPhone project) are kept on purpose, so that existing diaries and backups keep working. Test the maths with `node engine.test.js`.
+Source: `app.js` (screens), `engine.js` (expenditure, trend and target maths), `store.js`, `charts.js`, `barcode.js`, `share.js` (recipes and foods in links), `backup.js` (checks backups before they are restored), `foods.json` (USDA SR28, public domain, made by `build_foods.py`). `i18n.js` holds the German text, German names of common foods and German search words; the key is the English text in `app.js`. Internal names (`steady-plate` in the database and in backups, `SteadyPlate` in the iPhone project) are kept on purpose, so that existing diaries and backups keep working. Test the maths with `node engine.test.js`.
+
+## Foods
+A food from the built-in list is copied to one's own foods when it is first logged, under its USDA number. Each own food holds a hidden counter, `uses`, and the time it was last logged, `used`; both serve only for sorting. `me/counted` marks that the diary from before the counter has been counted.
 
 ## Score
 `Engine.score` gives up to 100 points a day: calories 40, protein 30, carbs 15, fat 15. Every excess costs points; a shortfall costs points after a small free margin. A week is the average of its best five days, and finished weeks add up to levels. Partly logged, fasting and empty days are not scored. The score is always worked out from the diary and never stored.
 
 ## Sharing
-Recipes and foods can be sent as a link or QR code (`share.js`). The content is in the part after `#`, which browsers do not send to the server.
+Recipes and foods can be sent as a link (`share.js`). The content is in the part after `#`, which browsers do not send to the server.
 
 Friends (`friends.js`, `server/`) is optional and needs a small Cloudflare Worker. Two devices pair with a one-time invitation and then exchange messages encrypted on the device (ECDH P-256, HKDF, AES-256-GCM). The server keeps random mailbox addresses, hashes of write tokens and encrypted messages for at most 30 days. The feature is hidden while `SERVER` in `crypt.js` is empty. Notifications use Web Push without content: the push service only learns that something arrived, and `sw.js` fetches and decrypts it on the device. The server makes its own push key on first use.
 

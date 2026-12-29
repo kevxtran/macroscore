@@ -1,7 +1,7 @@
 /* Shares a recipe or a food as a link. Its content is in the part after "#", which browsers never send to the server. */
 (function () {
   'use strict';
-  const HOME = 'https://kevxtran.github.io/macroscore/', MAX_LINK = 30000, MAX_TEXT = 200000, QR_LIMIT = 1100, NUTS = 13;
+  const HOME = 'https://kevxtran.github.io/macroscore/', MAX_LINK = 30000, MAX_TEXT = 200000, NUTS = 13;
   const base = () => location.protocol === 'https:' && !window.claude || location.hostname === 'localhost' ? location.origin + location.pathname : HOME;
   const fit = v => +(+v || 0).toPrecision(4), clamp = (v, lo, hi) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo, str = (v, n) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '';
   /* Only what the recipe needs: no ids, dates or anything else from the diary. */
@@ -20,12 +20,6 @@
   const invite = t => /#f=([\w-]{100,1200})/.exec(String(t || ''))?.[1] || null;
   const find = t => { const m = /#r=([zj][\w-]+)/.exec(String(t || '')); return m && m[1].length <= MAX_LINK ? m[1] : null; };
   async function read(code) { let u = un64(code.slice(1)); if (code[0] === 'z') u = await pipe(u, new DecompressionStream('deflate-raw')); return unpack(JSON.parse(new TextDecoder().decode(u))); }
-  /* The QR code as an SVG, or null when the recipe is too long to scan reliably. */
-  async function qr(text) {
-    if (text.length > QR_LIMIT) return null; const Z = await Barcode.load(), m = Z.QRCodeEncoder.encode(text, Z.QRCodeDecoderErrorCorrectionLevel.L).getMatrix(), w = m.getWidth(), s = w + 8; let d = '';
-    for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) if (m.get(x, y) === 1) { let e = x; while (e < w && m.get(e, y) === 1) e++; d += `M${x + 4} ${y + 4}h${e - x}v1h${x - e}z`; x = e; }
-    return `<svg viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${s}v${s}H0z"/><path fill="#000" d="${d}"/></svg>`;
-  }
   const same = (a, b) => JSON.stringify(pack({ ...a, brand: '' })) === JSON.stringify(pack({ ...b, brand: '' }));
-  window.Share = { base, link, find, invite, any: t => find(t) || invite(t), pack, unpack, read, qr, same };
+  window.Share = { base, link, find, invite, pack, unpack, read, same };
 })();

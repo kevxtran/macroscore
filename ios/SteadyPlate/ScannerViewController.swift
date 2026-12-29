@@ -76,7 +76,7 @@ final class ScannerViewController: UIViewController {
         guard session.canAddOutput(output) else { return false }
         session.addOutput(output)
         output.setMetadataObjectsDelegate(self, queue: .main)
-        output.metadataObjectTypes = [.ean13, .ean8, .upce, .qr].filter(output.availableMetadataObjectTypes.contains)
+        output.metadataObjectTypes = [.ean13, .ean8, .upce].filter(output.availableMetadataObjectTypes.contains)
 
         let layer = AVCaptureVideoPreviewLayer(session: session)
         layer.videoGravity = .resizeAspectFill

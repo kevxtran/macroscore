@@ -5,7 +5,7 @@ A private macro tracker. Each person's diary stays in their own browser or insta
 `./build_site.sh` makes `site/`, plain files for any static host with HTTPS. `.github/workflows/pages.yml` does this on GitHub Pages after each push to `main` (Settings, Pages, Source: GitHub Actions). Use a host name of its own if possible: browser storage is shared by all sites on one host name.
 
 - **Diary:** IndexedDB on the device (`store.js`). Exports can be encrypted with a password (AES-256-GCM, PBKDF2-SHA256).
-- **Network:** a Content Security Policy allows only the app's own files and Open Food Facts, which receives the barcode of a new product. The host can see that someone opened the app, as with any website.
+- **Network:** a Content Security Policy allows only the app's own files and Open Food Facts, which receives the barcode of a product that is new or has no brand yet. The host can see that someone opened the app, as with any website.
 - **Offline:** `sw.js` keeps a copy of the app's files, never of diary data. Updates apply after the app is fully closed and reopened.
 
 Source: `app.js` (screens), `engine.js` (expenditure, trend and target maths), `store.js`, `charts.js`, `barcode.js`, `share.js` (recipes in links and QR codes), `backup.js` (checks backups before they are restored), `foods.json` (USDA SR28, public domain, made by `build_foods.py`). `i18n.js` holds the German text, German names of common foods and German search words; the key is the English text in `app.js`. Internal names (`steady-plate` in the database and in backups, `SteadyPlate` in the iPhone project) are kept on purpose, so that existing diaries and backups keep working. Test the maths with `node engine.test.js`.

@@ -75,3 +75,8 @@ dialog{height:min(780px,94vh);border-radius:16px;margin:auto}#toast{bottom:24px}
 .box button[data-a=copylink]{background:light-dark(#fff,#37393e);color:var(--ink);border:1px solid light-dark(#c9cbcf,#55585e)}
 .cam.sq{aspect-ratio:1}.cam.sq.on::after{inset:6%}
 dialog:has(#qr) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px))}
+/* previews of shared items */
+.macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.macros p{grid-column:1/-1;margin:0}.macros p b{font-size:22px}
+.macros div{background:var(--soft);border-radius:12px;border-top:5px solid var(--k);padding:12px 6px;text-align:center}.macros .p{--k:var(--p)}.macros .c{--k:var(--c)}.macros .f{--k:var(--f)}.macros div b{display:block;font-size:26px;line-height:1.15}.macros small{font-size:15px}.macros span{font-size:14px;color:var(--mute)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tick{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink)}.tick input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--act)}

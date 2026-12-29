@@ -3,7 +3,7 @@
    encrypted, and both sides then hold a private write token for each other's mailbox. */
 (function () {
   'use strict';
-  const SERVER = '', WEEK = 7 * 864e5; // SERVER: address of the deployed server; empty switches the feature off
+  const SERVER = 'https://macroscore.studio-qiruo.workers.dev', WEEK = 7 * 864e5; // SERVER: address of the deployed server; empty switches the feature off
   const enc = new TextEncoder(), dec = new TextDecoder(), S = crypto.subtle, curve = { name: 'ECDH', namedCurve: 'P-256' };
   const b64 = u => btoa(Array.from(new Uint8Array(u), c => String.fromCharCode(c)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const rand = n => b64(crypto.getRandomValues(new Uint8Array(n))), sha = async s => b64(await S.digest('SHA-256', enc.encode(s))), text = (v, n = 40) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '';

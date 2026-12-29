@@ -4,6 +4,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
+  "preview_urls": false,
   "observability": { "enabled": false }, // no request logs
   "vars": { "ORIGINS": "https://kevxtran.github.io,plate://app", "REGION": "eu" },
   "durable_objects": { "bindings": [{ "name": "BOX", "class_name": "Mailbox" }] },

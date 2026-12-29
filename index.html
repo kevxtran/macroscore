@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>MacroScore</title>
+<meta name="claude:search" content="A personal calorie and macro tracker, also called a food diary or adaptive diet coach. Log meals from a USDA food list, custom foods, recipes, or a barcode; record weigh-ins; and see trend weight, estimated energy expenditure and weekly macro targets. Entries stay in the visitor's own browser, with encrypted export. A daily MacroScore out of 100 rewards landing on the targets, with weekly scores and levels. English and German, light and dark. Graphite with a dinner plate gauge that fills as food is logged.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<nav id="nav" hidden aria-label="Sections"><b>MacroScore</b>
+<a href="#today" data-k="Today">Today</a><a href="#trends" data-k="Trends">Trends</a><a href="#plan" data-k="Plan">Plan</a><a href="#foods" data-k="Foods">Foods</a><a href="#profile" data-k="Profile">Profile</a></nav>
+<main id="view"><section class="load"><h1>MacroScore</h1><p id="loadmsg">Opening your diary…</p></section></main>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="i18n.js"></script><script src="engine.js"></script><script src="store.js"></script><script src="charts.js"></script><script src="barcode.js"></script><script src="app.js"></script>
+</body></html>

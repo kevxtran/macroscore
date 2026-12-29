@@ -1,0 +1,17 @@
+# Builds an unsigned app on GitHub's Macs, for installing from a Windows PC. Start it from the Actions tab.
+name: Build iPhone app
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -project ios/SteadyPlate.xcodeproj -target SteadyPlate -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build
+      - run: mkdir Payload && cp -R build/Release-iphoneos/SteadyPlate.app Payload/ && zip -qry SteadyPlate.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SteadyPlate
+          path: SteadyPlate.ipa

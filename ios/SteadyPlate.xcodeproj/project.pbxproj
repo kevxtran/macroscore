@@ -1,0 +1,59 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		5A7E0000000000000000001E = {isa = PBXBuildFile; fileRef = 5A7E0000000000000000000A; };
+		5A7E0000000000000000001F = {isa = PBXBuildFile; fileRef = 5A7E0000000000000000000B; };
+		5A7E00000000000000000020 = {isa = PBXBuildFile; fileRef = 5A7E0000000000000000000C; };
+		5A7E00000000000000000021 = {isa = PBXBuildFile; fileRef = 5A7E0000000000000000000D; };
+		5A7E00000000000000000022 = {isa = PBXBuildFile; fileRef = 5A7E0000000000000000000E; };
+		5A7E0000000000000000003C = {isa = PBXBuildFile; fileRef = 5A7E00000000000000000032; };
+		5A7E0000000000000000003D = {isa = PBXBuildFile; fileRef = 5A7E00000000000000000033; };
+		5A7E0000000000000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		5A7E0000000000000000000B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryViewController.swift; sourceTree = "<group>"; };
+		5A7E0000000000000000000C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryFiles.swift; sourceTree = "<group>"; };
+		5A7E0000000000000000000D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebFiles.swift; sourceTree = "<group>"; };
+		5A7E0000000000000000000E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerViewController.swift; sourceTree = "<group>"; };
+		5A7E00000000000000000032 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5A7E00000000000000000033 = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = "<group>"; };
+		5A7E00000000000000000068 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SteadyPlate.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A7E00000000000000000065 = {isa = PBXGroup; children = (5A7E00000000000000000078, 5A7E00000000000000000066); sourceTree = "<group>"; };
+		5A7E00000000000000000078 = {isa = PBXGroup; children = (5A7E0000000000000000000A, 5A7E0000000000000000000B, 5A7E0000000000000000000C, 5A7E0000000000000000000D, 5A7E0000000000000000000E, 5A7E00000000000000000032, 5A7E00000000000000000033); path = SteadyPlate; sourceTree = "<group>"; };
+		5A7E00000000000000000066 = {isa = PBXGroup; children = (5A7E00000000000000000068); name = Products; sourceTree = "<group>"; };
+		5A7E00000000000000000069 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (5A7E0000000000000000001E, 5A7E0000000000000000001F, 5A7E00000000000000000020, 5A7E00000000000000000021, 5A7E00000000000000000022); runOnlyForDeploymentPostprocessing = 0; };
+		5A7E0000000000000000006A = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		5A7E0000000000000000006B = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (5A7E0000000000000000003C, 5A7E0000000000000000003D); runOnlyForDeploymentPostprocessing = 0; };
+		5A7E00000000000000000067 = {isa = PBXNativeTarget; buildConfigurationList = 5A7E0000000000000000006D; buildPhases = (5A7E00000000000000000069, 5A7E0000000000000000006A, 5A7E0000000000000000006B); buildRules = (); dependencies = (); name = SteadyPlate; productName = SteadyPlate; productReference = 5A7E00000000000000000068; productType = "com.apple.product-type.application"; };
+		5A7E00000000000000000064 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; }; buildConfigurationList = 5A7E0000000000000000006C; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = 5A7E00000000000000000065; productRefGroup = 5A7E00000000000000000066; projectDirPath = ""; projectRoot = ""; targets = (5A7E00000000000000000067); };
+		5A7E0000000000000000006E = {isa = XCBuildConfiguration; buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES; GCC_NO_COMMON_BLOCKS = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			}; name = Debug; };
+		5A7E0000000000000000006F = {isa = XCBuildConfiguration; buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES; GCC_NO_COMMON_BLOCKS = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES;
+			}; name = Release; };
+		5A7E00000000000000000070 = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MacroScore; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera reads the barcodes of packaged foods.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = com.example.steadyplate; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2";
+			}; name = Debug; };
+		5A7E00000000000000000071 = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MacroScore; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera reads the barcodes of packaged foods.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = com.example.steadyplate; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2";
+			}; name = Release; };
+		5A7E0000000000000000006C = {isa = XCConfigurationList; buildConfigurations = (5A7E0000000000000000006E, 5A7E0000000000000000006F); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		5A7E0000000000000000006D = {isa = XCConfigurationList; buildConfigurations = (5A7E00000000000000000070, 5A7E00000000000000000071); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = 5A7E00000000000000000064;
+}

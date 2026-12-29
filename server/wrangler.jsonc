@@ -1,0 +1,12 @@
+{
+  // Mailboxes for sharing between friends. See ../README.md.
+  "name": "macroscore-friends",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": false }, // no request logs
+  "vars": { "ORIGINS": "https://kevxtran.github.io,plate://app", "REGION": "eu" },
+  "durable_objects": { "bindings": [{ "name": "BOX", "class_name": "Mailbox" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Mailbox"] }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 90, "period": 60 } }]
+}

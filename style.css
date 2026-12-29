@@ -74,3 +74,4 @@ dialog{height:min(780px,94vh);border-radius:16px;margin:auto}#toast{bottom:24px}
 #qr{max-width:380px;width:100%;aspect-ratio:1;margin:auto;border-radius:12px;overflow:hidden;background:#fff}#qr svg{display:block;width:100%}
 .box button[data-a=copylink]{background:light-dark(#fff,#37393e);color:var(--ink);border:1px solid light-dark(#c9cbcf,#55585e)}
 .cam.sq{aspect-ratio:1}.cam.sq.on::after{inset:6%}
+dialog:has(#qr) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px))}

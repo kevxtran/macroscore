@@ -13,6 +13,13 @@ Source: `app.js` (screens), `engine.js` (expenditure, trend and target maths), `
 ## Score
 `Engine.score` gives up to 100 points a day: calories 40, protein 30, carbs 15, fat 15. Too little costs the same as too much. A week is the average of its best five days, and finished weeks add up to levels. Partly logged, fasting and empty days are not scored. The score is always worked out from the diary and never stored.
 
+## Sharing
+Recipes and foods can be sent as a link or QR code (`share.js`). The content is in the part after `#`, which browsers do not send to the server.
+
+Friends (`friends.js`, `server/`) is optional and needs a small Cloudflare Worker. Two devices pair with a one-time invitation and then exchange messages encrypted on the device (ECDH P-256, HKDF, AES-256-GCM). The server keeps random mailbox addresses, hashes of write tokens and encrypted messages for at most 30 days. The feature is hidden while `SERVER` in `friends.js` is empty.
+
+Set up the server: in the Cloudflare dashboard, create a Worker from this repository with the root directory `server` and the name `macroscore-friends`. Then put its address into `SERVER`. Try it locally with `npm install && npm run dev` in `server/`. Mailboxes are kept in the EU (`REGION` in `server/wrangler.jsonc`).
+
 ## iPhone app (`ios/`)
 Everything runs on the phone. The network is used only to look up a scanned barcode in Open Food Facts. After changing the web files, run `ios/sync_web.sh`.
 

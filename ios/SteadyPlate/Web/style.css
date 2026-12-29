@@ -74,6 +74,7 @@ dialog{height:min(780px,94vh);border-radius:16px;margin:auto}#toast{bottom:24px}
 #qr{max-width:380px;width:100%;aspect-ratio:1;margin:auto;border-radius:12px;overflow:hidden;background:#fff}#qr svg{display:block;width:100%}
 .box button[data-a=copylink]{background:light-dark(#fff,#37393e);color:var(--ink);border:1px solid light-dark(#c9cbcf,#55585e)}
 .cam.sq{aspect-ratio:1}.cam.sq.on::after{inset:6%}
+dialog:has(#qr) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px))}
 /* Bundled fonts, so nothing loads from the network */
 @font-face{font-family:"Instrument Sans";font-weight:400 700;src:url(instrument-sans-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F}
 @font-face{font-family:"Instrument Sans";font-weight:400 700;src:url(instrument-sans-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}

@@ -1,1 +1,1 @@
-{ "name": "macroscore-friends", "private": true, "type": "module", "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev --var REGION: --var ORIGINS:http://localhost:8127" }, "devDependencies": { "wrangler": "^4.177.0" } }
+{ "name": "macroscore", "private": true, "type": "module", "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev --var REGION: --var ORIGINS:http://localhost:8127" }, "devDependencies": { "wrangler": "^4.177.0" } }

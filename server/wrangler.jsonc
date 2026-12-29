@@ -1,6 +1,6 @@
 {
   // Mailboxes for sharing between friends. See ../README.md.
-  "name": "macroscore-friends",
+  "name": "macroscore",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,

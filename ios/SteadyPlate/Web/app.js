@@ -252,23 +252,30 @@ const pad = document.createElement('div'); pad.id = 'pad'; let padFor = null;
 const isOp = x => /[+−×÷]/.test(x);
 function hidePad() { padFor = null; pad.remove(); document.documentElement.classList.remove('padon'); }
 function padNow() { if (!padFor) return; const c = calc(padFor.value), out = pad.querySelector('output'); padFor.setCustomValidity(c === null ? $t('Please check this calculation.') : '');
-  if (out) out.textContent = c === undefined ? '' : c === null ? '= ?' : '= ' + c.toLocaleString(LOC, { maximumFractionDigits: 3 });
+  if (out) out.textContent = c === undefined ? (TOUCH ? '=' : '') : c === null ? '= ?' : '= ' + c.toLocaleString(LOC, { maximumFractionDigits: 3 });
+  if (TOUCH) pad.querySelector('[data-k="="]').setAttribute('aria-disabled', c == null);
   if (!TOUCH) { pad.hidden = c === undefined; const b = padFor.getBoundingClientRect(); pad.style.left = Math.max(0, b.right - pad.offsetWidth) + 'px'; pad.style.top = b.top - pad.offsetHeight - 2 + 'px'; } }
 function showPad(el) {
   padFor = el; const home = dlg.open ? dlg : document.body; pad.className = TOUCH ? 'keys' : 'mini'; pad.hidden = false; pad.style.cssText = '';
-  pad.innerHTML = TOUCH ? `<div class="pbar"><output></output><button type="button" tabindex="-1" data-k="C" aria-label="${$t('Clear')}">C</button><button type="button" tabindex="-1" data-k="done" class="go">${$t('Done')}</button></div>${['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', lang === 'de' ? ',' : '.', '0', '⌫', '+'].map(k => `<button type="button" tabindex="-1" data-k="${k}"${k === '⌫' ? ` aria-label="${$t('Delete')}"` : ''}${isOp(k) ? ' class="op"' : ''}>${k}</button>`).join('')}` : '<output></output>';
+  const key = (k, label, cls = '') => `<button type="button" tabindex="-1" data-k="${k}"${label ? ` aria-label="${label}"` : ''} class="${cls}">${k === '⌫' ? '<svg viewBox="0 0 28 22" width="28" height="22" aria-hidden="true"><path d="M9 2h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H9l-7-7.6a2 2 0 0 1 0-2.8zM12 7.5l7 7M19 7.5l-7 7"/></svg>' : k}</button>`;
+  pad.innerHTML = TOUCH ? `<div class="ops">${key('+', $t('Plus'))}${key('−', $t('Minus'))}${key('×', $t('Times'))}${key('÷', $t('Divided by'))}<button type="button" tabindex="-1" data-k="=" aria-label="${$t('Calculate')}"><output></output></button></div><div class="nums">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(k => key(k)).join('')}${key(lang === 'de' ? ',' : '.', $t('Decimal separator'), 'bare')}${key('0')}${key('⌫', $t('Delete'), 'bare')}</div>` : '<output></output>';
   if (pad.parentNode !== home) home.append(pad); padNow(); if (!TOUCH) return;
   document.documentElement.classList.add('padon'); el.select(); const over = el.getBoundingClientRect().bottom + 16 - (innerHeight - pad.offsetHeight); if (over > 0) (dlg.open ? dlg : window).scrollBy(0, over);
 }
 function settle(el) { const c = calc(el.value); if (c == null) return; el.value = I(c); el.dispatchEvent(new Event('input', { bubbles: true })); }
 pad.addEventListener('mousedown', e => e.preventDefault()); // the field keeps its focus
 pad.addEventListener('click', e => {
-  const k = e.target.closest('[data-k]')?.dataset.k, el = padFor; if (!k || !el) return; e.stopPropagation(); if (k === 'done') return el.blur();
+  const k = e.target.closest('[data-k]')?.dataset.k, el = padFor; if (!k || !el) return; e.stopPropagation(); if (k === '=') { if (calc(el.value) != null) { settle(el); el.setSelectionRange(el.value.length, el.value.length); } return; }
   let a = el.selectionStart, b = el.selectionEnd; const v = el.value, all = a === 0 && b === v.length && v;
-  if (k === 'C') el.value = ''; else if (k === '⌫') { if (a === b) a = Math.max(0, a - 1); el.setRangeText('', a, b, 'end'); }
+  if (k === '⌫') { if (a === b) a = Math.max(0, a - 1); el.setRangeText('', a, b, 'end'); }
   else { if (isOp(k)) { if (all) a = b = v.length; if (!v || a === 0) return; if (isOp(v[a - 1])) a--; } el.setRangeText(k, a, b, 'end'); } // an operator continues from the number, a digit replaces it
   el.dispatchEvent(new Event('input', { bubbles: true }));
 });
+let hold; const release = () => clearTimeout(hold); // holding delete clears the field
+pad.addEventListener('pointerdown', e => { if (e.target.closest('[data-k="⌫"]')) hold = setTimeout(() => { if (padFor) { padFor.value = ''; padFor.dispatchEvent(new Event('input', { bubbles: true })); } }, 500); });
+for (const x of ['pointerup', 'pointercancel', 'pointerleave']) pad.addEventListener(x, release);
+pad.addEventListener('contextmenu', e => e.preventDefault());
+for (const area of [dlg, $('#view')]) area.addEventListener('click', e => { if (TOUCH && padFor && !e.target.closest('#pad,label,input,select')) padFor.blur(); }); // a tap beside the pad closes it
 document.addEventListener('focusin', e => { if (e.target.matches?.('[data-calc]')) showPad(e.target); });
 document.addEventListener('focusout', e => { const el = e.target; if (el !== padFor) return; settle(el); // not when its dialog has just been replaced
   setTimeout(() => { if (padFor === el && document.activeElement !== el) hidePad(); }, 120); });

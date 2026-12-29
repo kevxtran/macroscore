@@ -123,7 +123,8 @@ const scale = (per, g) => per.map(v => Math.round(v * g) / 100);
 function recipeCalc(r) { const t = Array(E.NUTS).fill(0); let g = 0; for (const i of r.items) { g += i.g; i.n.forEach((v, k) => t[k] += v); } const w = r.cooked || g || 100; return { per: t.map(v => Math.round(v / w * 1e4) / 100), ps: [[Math.round(w / (r.servings || 1) * 10) / 10, $t('1 serving')]], t, w }; }
 
 /* ---------- motion: it shows what changed, starts from what is on the screen, and never holds up a tap ---------- */
-const calm = matchMedia('(prefers-reduced-motion:reduce)'), GLIDE = 'cubic-bezier(.2,.8,.2,1)', soft = q => 1 - (1 - q) ** 3;
+const calm = matchMedia('(prefers-reduced-motion:reduce)'), GLIDE = 'cubic-bezier(.2,.8,.2,1)', soft = q => 1 - (1 - q) ** 3, CALMLY = 'cubic-bezier(.45,0,.25,1)', LONG = 620;
+let gently = false; const gentle = f => { gently = true; try { f(); } finally { gently = false; } }; // deleting and restoring: starts softly and settles slowly
 const gone = el => { for (const x of [el, ...el.querySelectorAll('*')]) for (const k of ['id', 'name', 'data-a', 'data-id', 'data-n', 'data-b']) x.removeAttribute(k); el.inert = true; el.setAttribute('aria-hidden', 'true'); el.classList.add('gone'); return el; }; // what is only still leaving the screen
 /* Forward comes in from the right, back from the left. */
 const slide = (el, d) => { if (!calm.matches && d) for (const x of [el].flat()) x?.animate([{ transform: `translateX(${d * 36}px)`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.7,.3,1)' }); };
@@ -147,24 +148,25 @@ const Count = (() => {
 })();
 /* Rows of a food list glide to their new place. A deleted one closes, a restored one opens where it was. */
 const Flow = (() => {
-  const T = { duration: 260, easing: GLIDE }, key = el => el.querySelector('.ent').dataset.id, seen = (y, h) => y < innerHeight + 40 && y + h > -40;
+  const key = el => el.querySelector('.ent').dataset.id, seen = (y, h) => y < innerHeight + 40 && y + h > -40;
   return root => {
-    if (calm.matches || !root.childElementCount) return { after() { } };
+    if (calm.matches || !root.childElementCount) return { after() { } }; const slow = gently, T = slow ? { duration: LONG, easing: CALMLY } : { duration: 260, easing: GLIDE }, half = { opacity: 0, offset: .55 };
     const boxes = () => root.matches('.rows') ? [root] : [...root.querySelectorAll('.rows')], was = boxes().map(b => { const m = new Map(), out = [...b.querySelectorAll('.it.gone')]; for (const el of b.querySelectorAll('.it:not(.gone)')) { const r = el.getBoundingClientRect(); m.set(key(el), { el, y: r.top, h: r.height }); } return { m, out }; });
     return { after() { boxes().forEach((b, n) => {
       const o = was[n]; if (!o) return; const top = b.getBoundingClientRect().top, rows = [...b.querySelectorAll('.it')].map(el => [el, key(el), el.getBoundingClientRect()]), ways = new Set(rows.map(([, id, r]) => o.m.has(id) ? Math.sign(Math.round(o.m.get(id).y - r.top)) : 0)), wave = ways.has(1) && ways.has(-1) ? 12 : 0; let i = 0; // when rows cross, they leave one after the other
-      for (const [el, id, r] of rows) { const p = o.m.get(id); o.m.delete(id); if (!p) { if (seen(r.top, r.height)) el.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 0 }, { clipPath: 'inset(0 0 0 0)', opacity: 1 }], T); continue; } const d = Math.max(-innerHeight, Math.min(innerHeight, p.y - r.top)); if (Math.abs(d) > .5 && (seen(p.y, p.h) || seen(r.top, r.height))) el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { ...T, delay: wave * Math.min(9, i++), fill: 'backwards' }); }
+      for (const [el, id, r] of rows) { const p = o.m.get(id); o.m.delete(id); if (!p) { if (seen(r.top, r.height)) el.animate([{ clipPath: 'inset(0 0 100% 0)', opacity: 0 }, ...(slow ? [{ opacity: 0, offset: .3 }] : []), { clipPath: 'inset(0 0 0 0)', opacity: 1 }], T); continue; } const d = Math.max(-innerHeight, Math.min(innerHeight, p.y - r.top)); if (Math.abs(d) > .5 && (seen(p.y, p.h) || seen(r.top, r.height))) el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { ...T, delay: wave * Math.min(9, i++), fill: 'backwards' }); }
       for (const el of o.out) b.append(el);
-      for (const { el, y, h } of o.m.values()) if (seen(y, h)) { gone(el); for (const a of el.getAnimations()) a.cancel(); Object.assign(el.style, { position: 'absolute', left: 0, right: 0, top: y - top + 'px', height: h + 'px' }); b.append(el); el.animate([{ clipPath: 'inset(0 0 0 0)', opacity: 1 }, { clipPath: 'inset(0 0 100% 0)', opacity: 0 }], { duration: 200, easing: GLIDE, fill: 'forwards' }).onfinish = () => el.remove(); }
+      for (const { el, y, h } of o.m.values()) if (seen(y, h)) { gone(el); for (const a of el.getAnimations()) a.cancel(); Object.assign(el.style, { position: 'absolute', left: 0, right: 0, top: y - top + 'px', height: h + 'px' }); b.append(el); el.animate([{ clipPath: 'inset(0 0 0 0)', opacity: 1 }, ...(slow ? [half] : []), { clipPath: 'inset(0 0 100% 0)', opacity: 0 }], slow ? { ...T, fill: 'forwards' } : { duration: 200, easing: GLIDE, fill: 'forwards' }).onfinish = () => el.remove(); }
     }); } };
   };
 })();
 /* Entries of the food log and ingredients: here the space itself closes and opens, and everything below follows. */
 const Fold = (() => {
-  const T = { duration: 280, easing: GLIDE }, KEYS = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth', 'marginBottom', 'opacity'];
+  const T = { duration: LONG, easing: CALMLY }, KEYS = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth', 'marginBottom', 'opacity'];
   const pose = el => { const c = getComputedStyle(el); return { height: el.getBoundingClientRect().height + 'px', ...Object.fromEntries(KEYS.map(k => [k, c[k]])) }; };
   const flat = el => ({ height: '0px', paddingTop: '0px', paddingBottom: '0px', borderTopWidth: '0px', borderBottomWidth: '0px', marginBottom: el.matches('.slot') ? '-18px' : '0px', opacity: 0 });
-  const go = (el, a, b, done) => { el.style.minHeight = '0'; el.style.overflow = 'hidden'; el.animate([a, b], { ...T, fill: done ? 'forwards' : 'none' }).onfinish = done || (() => { el.style.minHeight = el.style.overflow = ''; }); };
+  /* What leaves fades first, then its space closes; what returns gets its space first. */
+  const go = (el, a, b, done) => { el.style.minHeight = '0'; el.style.overflow = 'hidden'; el.animate([a, done ? { opacity: 0, offset: .55 } : { opacity: a.opacity, offset: .3 }, b], { ...T, fill: done ? 'forwards' : 'none' }).onfinish = done || (() => { el.style.minHeight = el.style.overflow = ''; }); };
   const grow = (el, from) => { if (calm.matches) return; const to = pose(el); go(el, from || flat(el), to); };
   const shut = (el, from) => { gone(el); for (const a of el.getAnimations()) a.cancel(); go(el, from, flat(el), () => { const box = el.parentNode; el.remove(); if (box?.matches('.slots:empty')) box.remove(); }); };
   /* Puts what has left the page back in its place, to close there. was: the old elements in order, now(k): the new one. */
@@ -199,7 +201,7 @@ const Grow = (() => {
     open(args) { if (!from) return false; const f = from, u = under; from = null; args.born = f.k; dlg.animate([{ clipPath: f.clip }, { clipPath: FULL }], T).onfinish = () => u?.remove(); inside(dlg, f.r, T); return true; },
     /* Takes the current screen off, to shrink once the one below is in place. */
     lift(k, drop) { from = null; if (!k || calm.matches) return () => false; const clip = dlg.getAnimations().length ? getComputedStyle(dlg).clipPath : FULL, l = layer(5); l.k = k;
-      return () => { const b = (dlg.open ? dlg : view).querySelector(`[data-a="${k[0]}"][data-${k[1]}="${CSS.escape(k[2])}"]`), f = b && frame(b), r = f && (drop ? new DOMRect(f.left, f.top, f.width, 0) : f); over?.remove(); if (!r || r.bottom < 0 || r.top > innerHeight) { l.remove(); return false; } over = l; const t = { duration: 280, easing: GLIDE, fill: 'forwards' }; l.animate([{ clipPath: clip === 'none' ? FULL : clip }, { clipPath: hole(r) }], t).onfinish = () => l.remove(); l.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, delay: 100, fill: 'both' }); const slot = b.closest('.slot'); if (slot) l.animate({ backgroundColor: getComputedStyle(slot).backgroundColor }, { duration: 100, fill: 'forwards' }); /* its text goes first, then the row shows */ inside(l, r, t, true); return true; }; }
+      return () => { const b = (dlg.open ? dlg : view).querySelector(`[data-a="${k[0]}"][data-${k[1]}="${CSS.escape(k[2])}"]`), f = b && frame(b), r = f && (drop ? new DOMRect(f.left, f.top, f.width, 0) : f); over?.remove(); if (!r || r.bottom < 0 || r.top > innerHeight) { l.remove(); return false; } over = l; const t = drop ? { duration: 480, easing: CALMLY, fill: 'forwards' } : { duration: 280, easing: GLIDE, fill: 'forwards' }; l.animate([{ clipPath: clip === 'none' ? FULL : clip }, { clipPath: hole(r) }], t).onfinish = () => l.remove(); l.animate([{ opacity: 1 }, { opacity: 0 }], drop ? { duration: 220, delay: 160, fill: 'both' } : { duration: 150, delay: 100, fill: 'both' }); const slot = b.closest('.slot'); if (slot) l.animate({ backgroundColor: getComputedStyle(slot).backgroundColor }, { duration: 100, fill: 'forwards' }); /* its text goes first, then the row shows */ inside(l, r, t, true); return true; }; }
   };
 })();
 
@@ -668,7 +670,7 @@ function readBackup(text) {
 /* ---------- actions ---------- */
 const del = a => { const { id } = a, d = a.date, e = day(d)?.entries[id]; leave(true); Store.patchDay(d, { entries: { [id]: null } }); const back = tally([e], -1); toast($t`Deleted ${e.name}`, () => { Store.patchDay(d, { entries: { [id]: e } }); back(); }); };
 const logToday = e => addEntries([e], today(), $t`${e.name} added to today’s food log`);
-function delFood(id) { const f = Store.data.foods[id]; Store.del('foods', id); refresh(); toast($t`Deleted ${f.name}. Logged entries stay.`, () => { saveFood(id, f); refresh(); }); }
+function delFood(id) { const f = Store.data.foods[id]; gentle(() => { Store.del('foods', id); refresh(); }); toast($t`Deleted ${f.name}. Logged entries stay.`, () => gentle(() => { saveFood(id, f); refresh(); })); }
 function saveFood(id, f) { return Store.set('foods', id, f); }
 const act = {
   share: () => { const f = Store.data.foods[st.dlg.args.food.id]; open('share', { r: f.recipe ? { ...f.recipe, name: f.name } : f }); },

@@ -25,6 +25,9 @@ const t = E.targets(p, 80, 2600); console.log(t);
 assert(Math.abs(t.week.reduce((a, x) => a + x.k, 0) / 7 - t.avg) < 2);
 for (const style of ['balanced', 'lowfat', 'lowcarb', 'keto']) for (const kg of [45, 80, 160]) for (const x of E.targets({ ...p, style, rate: 1 }, kg, 1900).week) {
   assert(x.c >= 0 && x.f > 0); assert(Math.abs(x.p * 4 + x.c * 4 + x.f * 9 - x.k) < 12); assert(x.k >= 1499); }
+{ // a target below the healthy range ends the loss once it is reached; another target only makes the app suggest it
+  const q = { goal: 'lose', rate: .5, cm: 170, sex: 'm', style: 'balanced', protein: 1.8, targetKg: 52 }, avg = (kg, x) => E.targets({ ...q, ...x }, kg, 2400).avg;
+  assert(avg(53) < 2200); assert.equal(avg(52), 2400); assert.equal(avg(51), 2400); assert(avg(60, { targetKg: 60 }) < 2200); }
 assert.equal(E.addDays('2026-03-28', 2), '2026-03-30'); assert.equal(E.diffDays('2026-10-24', '2026-10-27'), 3);
 assert.equal(E.knownIntake({ status: 'partial', entries: { a: { n: [500] } } }), null); assert.equal(E.knownIntake({ status: 'fast' }), 0);
 console.log('ok');

@@ -75,7 +75,9 @@
   }
   /* Returns seven targets indexed by weekday (0 = Sunday). */
   function targets(p, kg, tdee) {
-    const sign = p.goal === 'lose' ? -1 : p.goal === 'gain' ? 1 : 0;
+    /* A target below the healthy range is an end point: once it is reached, no further loss is planned. */
+    const there = p.goal === 'lose' && p.targetKg && kg <= p.targetKg && bmi(p.targetKg, p.cm) < 18.5;
+    const sign = there ? 0 : p.goal === 'lose' ? -1 : p.goal === 'gain' ? 1 : 0;
     const want = tdee + sign * p.rate / 100 * kg * KCAL_PER_KG / 7;
     const floor = floorFor(p), avg = Math.max(want, floor);
     const hi = (p.highDays || []).filter((x, i, l) => l.indexOf(x) === i), n = hi.length;

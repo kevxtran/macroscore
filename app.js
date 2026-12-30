@@ -255,43 +255,74 @@ function lines(svg, arcs) {
   const end = Math.max(...arcs.map(([l, o]) => l + o)) * BLADES, stop = x => x * BLADES >= end - .001 ? end && Math.max(end, FACE[0] + .12) : Math.min(end, Math.round(x * BLADES)), parts = arcs.map(([l, o]) => l ? [stop(o), stop(o + l)] : [0, 0]);
   svg.querySelectorAll('.bl').forEach((el, i) => { const k = parts.findIndex(([a, b]) => a <= i && b > i + FACE[0]), to = k < 0 ? 0 : Math.min(parts[k][1] >= end - .001 ? end : i + 1, i + FACE[1]), v = k + ':' + to.toFixed(2); if (el.now === v) return; el.now = v; el.style.visibility = k < 0 ? 'hidden' : ''; if (k < 0) return; el.setAttribute('fill', `url(#m${k})`); el.setAttribute('d', blade(i + FACE[0], Math.max(to, i + FACE[0] + .12))); });
 }
+const eaten = () => prefs().plate === 'eaten'; // the large number: what was eaten, or what is left
 function plate(t, g) {
   const all = [...Array(BLADES).keys()], tone = (id, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,${c} 78%,#fff)"/><stop offset="1" style="stop-color:${c}"/></linearGradient>`, grad = (id, at, ...c) => `<linearGradient id="${id}" ${at}>${c.map((x, i) => `<stop offset="${i / (c.length - 1)}" stop-color="var(--${x})"/>`).join('')}</linearGradient>`;
-  return `<svg class="plate" viewBox="0 0 370 304" role="img" aria-label="${$t`${N0(t[0])} of ${N0(g.k)} kcal eaten`}">
+  return `<button class="plb" data-a="flip" aria-description="${$t('Swap left and consumed')}"><svg class="plate" viewBox="0 0 370 304" role="img" aria-label="${$t`${N0(t[0])} of ${N0(g.k)} kcal eaten`}">
 <defs>${grad('gp', 'x1=".2" y1="0" x2=".8" y2="1"', 'pl1', 'pl2')}${grad('gh', 'x1=".2" y1="0" x2=".8" y2="1"', 'hu2', 'hu1')}${grad('gr', 'x1=".1" y1="0" x2=".9" y2="1"', 'rim', 'rim0', 'rim1')}${grad('gc', 'x1="0" y1="0" x2="1" y2="0"', 'cu1', 'cu2', 'cu3')}${[...MAC.map(m => m[4]), 'var(--mute)'].map((c, i) => tone('m' + i, c)).join('')}<radialGradient id="gs"><stop offset=".74" stop-color="var(--drop)"/><stop offset="1" stop-color="var(--drop)" stop-opacity="0"/></radialGradient></defs>
 <ellipse cx="185" cy="166" rx="162" ry="156" fill="url(#gs)"/><circle cx="185" cy="150" r="142" fill="url(#gp)"/><circle cx="185" cy="150" r="141" fill="none" stroke="url(#gr)" stroke-width="2"/>
 <g class="turn"><path class="tr" fill="var(--track)" d="${all.map(i => blade(i + FACE[0], i + FACE[1])).join('')}"/>${all.map(() => '<path class="bl"/>').join('')}<circle class="ov" cx="185" cy="150" r="134" fill="none" stroke="var(--candy)" stroke-width="6"/></g><circle cx="185" cy="150" r="90" fill="url(#gh)" stroke="url(#gr)" stroke-width="1.2"/>
 <g fill="url(#gc)"><path class="fork" d="M5 51a2 2 0 0 1 4 0v34a2 2 0 0 0 4 0V51a2 2 0 0 1 4 0v34a2 2 0 0 0 4 0V51a2 2 0 0 1 4 0v34a2 2 0 0 0 4 0V51a2 2 0 0 1 4 0v42q0 12-9 15v138a5 5 0 0 1-10 0V108q-9-3-9-15z"/><path class="knife" d="M356 53v193a5 5 0 0 1-10 0V134h-5q-4 0-4-4C337 92 341 65 349 51q1.5-2 3.5-2 3.5 0 3.5 4z"/></g>
-<text class="n" x="183" y="168"></text><text class="l" x="185" y="193" font-size="16" font-weight="600"></text><text class="e" x="185" y="118" font-size="14" font-weight="500" style="fill:var(--mute)"></text></svg>`;
+<text class="e" x="185" y="106"><tspan class="e1"></tspan><tspan></tspan></text><text class="n" x="184" y="151"></text><text class="l" x="185" y="176">KCAL</text><text class="w" x="185" y="195"></text><g class="dots"><circle cx="180" cy="213" r="2.6"/><circle cx="190" cy="213" r="2.6"/><circle class="dot" cx="${eaten() ? 190 : 180}" cy="213" r="2.6"/></g></svg></button>`;
 }
 /* The ring on the plate and its small copy in the menu bar. After food has been logged, both grow to their new length. */
 const Ring = (() => {
   const MS = 950, spring = q => 1 + 2.9 * (q - 1) ** 3 + 1.9 * (q - 1) ** 2; let seen = null, run = null, small = null, due = 0;
-  /* Draws the plate at a moment of the growth: q runs from 0 to 1. */
-  function paint(svg, a, t, g, q, w = a, even = false) {
-    const at = (a, f) => t.map((v, i) => Math.max(0, a[i] + (v - a[i]) * f)), up = t[0] >= a[0] && !even, n = at(a, soft(q)), arcs = at(w, (up ? spring : soft)(q)), left = g.k - n[0], hop = up ? Math.sin(Math.PI * Math.min(1, q * 1.15)) : 0, turn = svg.querySelector('.turn'), o = left < -.5; wind(svg, arcs, g, 0); if (run) { run.n = n; run.arcs = arcs; }
-    turn.style.transform = q < 1 ? `rotate(-90deg) scale(${1 + .06 * hop})` : '';
-    const [x, l, e] = ['.n', '.l', '.e'].map(c => svg.querySelector(c)); x.textContent = N0(Math.abs(left)); x.style.fill = o ? 'var(--over)' : ''; l.textContent = o ? $t('kcal over') : $t('kcal left'); e.textContent = $t`${N0(n[0])} of ${N0(g.k)}`;
+  const mix = (a, b, f) => a + (b - a) * f;
+  /* Draws the plate at a moment of the growth: q runs from 0 to 1. a: the values at the start, w: the ring at the start, h: the targets at the start. */
+  function paint(svg, r, q) {
+    const { a, t, g, w = a, h = g, even } = r, at = (a, f) => t.map((v, i) => Math.max(0, mix(a[i], v, f))), up = t[0] >= a[0] && !even, f = soft(q), n = at(a, f), arcs = at(w, up ? spring(q) : f), aim = Object.fromEntries(Object.keys(g).map(k => [k, mix(h[k], g[k], f)])), left = aim.k - n[0], hop = up ? Math.sin(Math.PI * Math.min(1, q * 1.15)) : 0, o = left < -.5, x = eaten(); wind(svg, arcs, aim, 0); Object.assign(r, { n, arcs, aim });
+    svg.querySelector('.turn').style.transform = q < 1 ? `rotate(-90deg) scale(${1 + .06 * hop})` : '';
+    const [big, small, rest, word, fly] = ['.n', '.e1', '.e1+tspan', '.w', '.fly'].map(c => svg.querySelector(c)), rem = N0(Math.abs(left)), had = N0(n[0]), red = 'var(--over)', line = (o && x ? $t`${rem} over ${N0(aim.k)}` : $t`${x ? rem : had} of ${N0(aim.k)}`);
+    big.textContent = x ? had : rem; big.style.fill = o && !x ? red : ''; small.textContent = x ? rem : had; small.style.fill = o && x ? red : ''; rest.textContent = line.slice(small.textContent.length); word.textContent = x ? $t('consumed') : o ? $t('over') : $t('left'); if (fly) fly.textContent = small.textContent;
   }
+  /* From one day to another the macro card stays where it is; its numbers and bars move with the ring. */
+  function bars() {
+    if (!run?.day || !run.n) return; const end = run.q >= 1;
+    view.querySelectorAll('.mac>div').forEach((row, i) => {
+      const m = MAC[i], v = run.n[m[2]], x = run.aim[m[0]], over = v - x >= .5, last = run.t[m[2]] - run.g[m[0]] >= .5, [bar, p] = [row.querySelector('.bar'), row.lastElementChild], [a, b] = widths(v, x);
+      row.querySelector('.m .rl').textContent = N0(v); row.querySelector('.aim').textContent = N0(x); bar.firstElementChild.style.width = a + '%'; let ex = bar.querySelector('.ex'); if (over && !ex) { ex = document.createElement('i'); ex.className = 'ex'; ex.dataset.b = 'x' + m[0]; bar.append(ex); } if (ex) ex.style.width = b + '%'; if (end && !last) ex?.remove();
+      const [cls, html] = note(m, v, x, over === last ? +row.dataset.c : 0); if (p.className !== cls || row.over !== over) { p.className = cls; if ((row.over ?? last) !== over) p.innerHTML = html; row.over = over; } if (end) p.innerHTML = html; p.querySelector('.rl').textContent = N0(Math.abs(v - x));
+    });
+  }
+  const go = (r, svg) => { const going = !!run; run = r; r.q = 0; paint(svg, r, 0); if (!going) requestAnimationFrame(step); };
+  const pos = () => run.q = Math.min(1, Math.max(0, (performance.now() - run.t0) / (run.day ? 760 : MS)));
   function step() {
-    const svg = $('#view .plate'), q = run ? Math.min(1, Math.max(0, (performance.now() - run.t0) / MS)) : 1; if (!run) return; if (!svg || run.d !== st.date) { run = null; return; }
-    paint(svg, run.a, run.t, run.g, q, run.w, run.even); if (q < 1) requestAnimationFrame(step); else run = null;
+    if (!run) return; const svg = $('#view .plate'); if (!svg || run.d !== st.date) { run = null; return; }
+    const q = pos(); paint(svg, run, q); bars(); if (q < 1) requestAnimationFrame(step); else run = null;
   }
-  /* Called whenever the page is drawn or a screen closes. Behind an open screen the ring waits. fresh: another day or the way back to this tab, so it fills from zero. */
-  function grow(fresh) {
+  /* Called whenever the page is drawn or a screen closes. Behind an open screen the ring waits. fresh: the way back to this tab, so it fills from zero. from: the day shown before, whose values are the start. */
+  function grow(fresh, from) {
     const svg = $('#view .plate'); if (!svg || !P()) return 0; const d = st.date, t = E.totals(day(d)), g = targetOn(d), was = seen?.d === d ? seen.t : null;
-    if (dlg.open) { paint(svg, was || t, was || t, g, 1); return 0; } seen = { d, t }; const more = was && Math.abs(t[0] - was[0]) > .5 && !calm.matches;
-    if (fresh && !calm.matches) { const none = t.map(() => 0), going = !!run; due = 0; run = { d, a: none, w: none, t, g, t0: performance.now() + 140, even: true }; paint(svg, none, t, g, 0, none, true); if (!going) requestAnimationFrame(step); return 140; }
+    if (dlg.open) { paint(svg, { a: was || t, t: was || t, g }, 1); return 0; } seen = { d, t }; const more = was && Math.abs(t[0] - was[0]) > .5 && !calm.matches;
+    if (from && !calm.matches) { due = 0; go({ d, a: run?.n || E.totals(day(from)), w: run?.arcs, h: run?.aim || targetOn(from), t, g, t0: performance.now(), even: true, day: true }, svg); return 0; }
+    if (fresh && !calm.matches) { due = 0; go({ d, a: t.map(() => 0), t, g, t0: performance.now() + 140, even: true }, svg); return 140; }
     const show = due && more && svg.getBoundingClientRect().top < -40, late = show && due > 1 ? 460 : 0; due = 0; if (show) setTimeout(() => { if (!dlg.open && route() === 'today') scrollTo({ top: 0, behavior: 'smooth' }); }, late); // the food log is below the ring, so the ring comes back into view first; a row that closes is seen before
-    if (more) { const o = run?.d === d ? run : null, going = !!run, wait = show ? late + 420 : 120; run = { d, a: o?.n || was, w: o?.arcs || was, t, g, t0: performance.now() + (o ? 0 : wait) }; paint(svg, run.a, t, g, 0, run.w); if (!going) requestAnimationFrame(step); return wait; }
-    if (run?.d === d && Math.abs(run.t[0] - t[0]) < .5) { run.g = g; paint(svg, run.a, run.t, g, Math.min(1, Math.max(0, (performance.now() - run.t0) / MS)), run.w, run.even); return 0; } run = null; paint(svg, t, t, g, 1); return 0;
+    if (more) { const o = run?.d === d ? run : null, wait = show ? late + 420 : 120; go({ d, a: o?.n || was, w: o?.arcs || was, t, g, t0: performance.now() + (o ? 0 : wait) }, svg); return wait; }
+    if (run?.d === d && Math.abs(run.t[0] - t[0]) < .5) { run.g = g; paint(svg, run, pos()); return 0; } run = null; paint(svg, { a: t, t, g }, 1); return 0;
+  }
+  /* A tap on the plate: the two numbers trade places. Each travels on its own side, so that they do not cross; the unit stays, and only the word below it changes. */
+  const seat = svg => {
+    const S = svg.getBoundingClientRect(), k = 370 / S.width, n = svg.querySelector('.n'), box = n.getBBox(), rise = (n.y.baseVal[0].value - box.y) / box.height, e = svg.querySelector('.e'), fly = svg.querySelector('.fly'), len = svg.querySelector('.e1').textContent.length;
+    const of = el => { const b = el.getBoundingClientRect(), c = getComputedStyle(el); return { x: (b.left + b.width / 2 - S.left) * k, y: (b.top + b.height * rise - S.top) * k, fontSize: c.fontSize, fontWeight: c.fontWeight, fontStretch: c.fontStretch, fill: c.fill }; };
+    const c = getComputedStyle(svg.querySelector('.e1')), a = e.getStartPositionOfChar(0), b = e.getEndPositionOfChar(len - 1);
+    return { big: of(n), small: fly ? of(fly) : { x: (a.x + b.x) / 2, y: a.y, fontSize: c.fontSize, fontWeight: c.fontWeight, fontStretch: c.fontStretch, fill: c.fill }, rest: e.getStartPositionOfChar(len).x, word: svg.querySelector('.w').textContent };
+  };
+  function flip() {
+    const p = { ...prefs() }, svg0 = $('#view .plate'), from = calm.matches || !svg0 ? null : seat(svg0); if (p.plate) delete p.plate; else p.plate = 'eaten'; Store.set('me', 'prefs', p); grow(); const svg = $('#view .plate'); if (!from || !svg) return;
+    svg.querySelectorAll('.fly,.bye').forEach(x => x.remove()); svg.getAnimations({ subtree: true }).forEach(a => a.cancel()); const to = seat(svg), T = { duration: 440, easing: 'cubic-bezier(.35,.05,.15,1)' }, text = (cls, x, y, s) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'text'); e.setAttribute('class', cls); e.setAttribute('x', x); e.setAttribute('y', y); e.textContent = s; svg.append(e); return e; };
+    const travel = (el, a, b, side) => { const { x, y, ...look } = a, { x: u, y: v, ...end } = b, half = k => `${(parseFloat(a[k]) + parseFloat(b[k])) / 2}`; return el.animate([{ transform: `translate(${x - u}px,${y - v}px)`, ...look }, { transform: `translate(${(x - u) / 2 + side}px,${(y - v) / 2}px)`, fontSize: half('fontSize') + 'px', opacity: .55, offset: .42 }, { transform: 'none', ...end }], T); };
+    const fly = text('fly', to.small.x, to.small.y, svg.querySelector('.e1').textContent); svg.classList.add('sw'); travel(svg.querySelector('.n'), from.small, to.big, 40); travel(fly, from.big, to.small, -40).finished.then(() => { fly.remove(); svg.classList.remove('sw'); }, () => { });
+    svg.querySelector('.e1+tspan').parentNode.animate([{ transform: `translateX(${from.rest - to.rest}px)`, opacity: 1 }, { opacity: 0, offset: .16 }, { opacity: 0, offset: .55 }, { transform: 'none', opacity: 1 }], T); const w = svg.querySelector('.w'), bye = text('w bye', 185, 195, from.word);
+    bye.animate([{ opacity: 1 }, { transform: 'translateY(-7px)', opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished.then(() => bye.remove(), () => { }); w.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, delay: 130, easing: GLIDE, fill: 'backwards' });
+    svg.querySelector('.dot').animate([{ transform: `translateX(${eaten() ? -10 : 10}px)` }, { transform: 'none' }], T); svg.animate([{ transform: 'scale(.972)' }, { transform: 'none' }], { duration: 460, easing: SPRING });
   }
   /* The icon always shows the current day, whichever day is open. A small excess is drawn a little longer, to be visible at this size. */
   function icon() {
     const d = today(), svg = $('nav a[href="#today"] svg'), t = E.totals(day(d)); if (!svg) return; wind(svg, t, targetOn(d), 1, .07);
     if (small?.d === d && t[0] > small.k + .5 && !calm.matches) svg.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.42)', offset: .35 }, { transform: 'scale(.9)', offset: .62 }, { transform: 'scale(1.08)', offset: .82 }, { transform: 'scale(1)' }], { duration: 720, easing: 'ease-out' }); small = { d, k: t[0] };
   }
-  return { grow, icon, due: (n = 1) => { due = n; } }; // 2: a row closes or opens first
+  return { grow, bars, flip, icon, due: (n = 1) => { due = n; } }; // 2: a row closes or opens first
 })();
 /* The menu below the plus on the foods page. A tap anywhere else closes it, and does nothing more. */
 const Menu = (() => {
@@ -305,12 +336,14 @@ function weekStrip() {
   return `<div class="wk">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = E.addDays(s, i), t = E.totals(day(d)), g = targetOn(d).k, sum = t[1] * 4 + t[2] * 4 + t[3] * 9 || 1, h = Math.min(1, t[0] / g / 1.15);
     return `<button data-a="goto" data-d="${d}" ${d === st.date ? 'aria-current="date"' : ''} ${d > today() ? 'disabled' : ''} aria-label="${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${$t`${N0(t[0])} of ${N0(g)} kcal`}"><span class="t">${MAC.map(m => `<i style="height:${t[m[2]] * m[5] / sum * h * 100}%;background:${m[4]}"></i>`).join('')}</span>${fmt(d, { weekday: 'short' })}${gameOn() ? `<b class="ws">${d <= today() ? E.dayScore(day(d), targetOn(d))?.total ?? '–' : ''}</b>` : ''}</button>`; }).join('')}</div>`;
 }
+const widths = (v, x) => [Math.min(100, x / Math.max(x, v) * 100 * Math.min(1, v / (x || 1))) || 0, v > x ? (v - x) / v * 100 : 0]; // the bar and its part above the target
+const note = (m, v, x, cost) => v - x >= .5 ? ['exb', `<span>${$t`${roll('o' + m[0], v - x)} g over`}</span>${cost ? `<span>${$t`−${cost} pts`}</span>` : ''}`] : [v < x && v >= .8 * x ? 'm near' : 'm', $t`${roll('l' + m[0], Math.max(0, x - v), 0, x)} g left`];
 function vToday() {
   const d = st.date, D = day(d), t = E.totals(D), g = targetOn(d), rel = E.diffDays(d, today()), sc = E.dayScore(D, g);
   const es = Object.entries(D?.entries || {}).filter(x => x[1]).sort((a, b) => a[1].t < b[1].t ? 1 : a[1].t > b[1].t ? -1 : b[1].at - a[1].at);
   const hrs = {}; for (const x of es) (hrs[x[1].t.slice(0, 2)] ||= []).push(x);
   return `<section class="band"><div class="hero"><div class="row date"><button class="ic" data-a="goto" data-d="${E.addDays(d, -1)}" aria-label="${$t('Previous day')}" ${d <= SINCE ? 'disabled' : ''}>${ICON.back}</button><div class="pick"><h1>${longDay(d)}</h1><input type="date" id="dpick" aria-label="${$t('Choose a day')}" value="${d}" min="${SINCE}" max="${today()}"></div><button class="ic" data-a="goto" data-d="${E.addDays(d, 1)}" aria-label="${$t('Next day')}" ${rel <= 0 ? 'disabled' : ''}>${ICON.next}</button></div>
-${plate(t, g)}<div class="side"><div class="mac panel">${MAC.map(m => { const v = t[m[2]], x = g[m[0]], over = v - x >= .5, part = over && gameOn() && !D?.status && sc?.parts.find(q => q.key === m[0]), cost = part ? part.max - part.pts : 0; return `<div><div class="row sp"><span class="mn">${$t(m[1])}</span><span class="m">${$t`<b>${roll(m[0], v)}</b> of ${N0(x)} g`}</span></div><div class="bar"><i data-b="${m[0]}" style="width:${Math.min(100, x / Math.max(x, v) * 100 * Math.min(1, v / (x || 1)))}%;background-color:${m[4]}"></i>${over ? `<i class="ex" data-b="x${m[0]}" style="width:${(v - x) / v * 100}%"></i>` : ''}</div><p class="${over ? 'exb' : v < x && v >= .8 * x ? 'm near' : 'm'}">${over ? `<span>${$t`${roll('o' + m[0], v - x)} g over`}</span>${cost ? `<span>${$t`−${cost} pts`}</span>` : ''}` : $t`${roll('l' + m[0], Math.max(0, x - v), 0, x)} g left`}</p></div>`; }).join('')}</div><div class="addl" role="group" aria-labelledby="addt"><b id="addt">${$t('Log food')}</b><div class="adds"><button class="add one" data-a="add" aria-label="${$t('Add food')}">${ICON.plus}</button><button class="add" data-a="scan" aria-label="${$t('Scan a barcode')}">${ICON.code}</button></div></div></div></div></section>
+${plate(t, g)}<div class="side"><div class="mac panel">${MAC.map(m => { const v = t[m[2]], x = g[m[0]], over = v - x >= .5, part = over && gameOn() && !D?.status && sc?.parts.find(q => q.key === m[0]), cost = part ? part.max - part.pts : 0, [cls, txt] = note(m, v, x, cost), [wide, more] = widths(v, x); return `<div data-c="${cost}"><div class="row sp"><span class="mn">${$t(m[1])}</span><span class="m">${$t`<b>${roll(m[0], v)}</b> of ${`<span class="aim">${N0(x)}</span>`} g`}</span></div><div class="bar"><i data-b="${m[0]}" style="width:${wide}%;background-color:${m[4]}"></i>${over ? `<i class="ex" data-b="x${m[0]}" style="width:${more}%"></i>` : ''}</div><p class="${cls}">${txt}</p></div>`; }).join('')}</div><div class="addl" role="group" aria-labelledby="addt"><b id="addt">${$t('Log food')}</b><div class="adds"><button class="add one" data-a="add" aria-label="${$t('Add food')}">${ICON.plus}</button><button class="add" data-a="scan" aria-label="${$t('Scan a barcode')}">${ICON.code}</button></div></div></div></div></section>
 <section class="band">${braveNote()}<div class="two"><div><div class="card log">${checkinDue() && rel === 0 ? `<div class="box row sp note"><b>${$t('Your weekly check-in is ready')}</b><button class="go" data-a="nav" data-v="plan">${$t('Review')}</button></div>` : ''}
 ${backupDue() && rel === 0 ? `<div class="box row sp note"><b class="grow">${$t('Your diary exists only on this device. Time for a backup.')}</b><button data-a="backup">${$t('Export')}</button></div>` : ''}
 <h2>${$t('Food log')}</h2>${es.length ? `<div class="slots">${Object.entries(hrs).sort((a, b) => b[0] - a[0]).map(([h, l]) => `<div class="slot" data-h="${h}"><div class="hr"><span>${new Date(2020, 0, 1, h).toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' })}</span><span>${roll('h' + h, l.reduce((a, x) => a + x[1].n[0], 0))} kcal</span></div>${l.map(([id, e]) => `<button class="ent" data-a="edit" data-id="${esc(id)}"><span><span class="nm">${named(e.name, brandOf(e))}</span><small class="mc">${mcs(e.n)}${e.u ? `<span class="sv">${esc($u(e.u))}</span>` : ''}</small></span>${kcl(e.n[0])}</button>`).join('')}</div>`).join('')}</div>` : `<p class="empty none">${rel === 0 ? $t('Nothing logged yet. Add a food, or copy a previous day.') : $t('Nothing logged on this day. Add a food, or copy a previous day.')}</p>`}
@@ -802,6 +835,7 @@ const act = {
   pickitems: () => { const { name, args } = st.dlg; open('pickitems', { items: (name === 'portion' ? Store.data.foods[args.food.id].recipe : args.r).items, back: { name, args } }); },
   pushon: async b => { try { await during(b, Friends.notify); open('friends'); } catch (e) { toast(e.denied ? $t('Notifications are blocked for MacroScore. You can allow them in the settings of your device or browser.') : e.push && brave ? $t('Brave blocks notifications. Open brave://settings/privacy, turn on “Use Google services for push messaging”, restart Brave and try again.') : e.push || e.status === 502 ? $t('Your browser’s notification service did not answer. Please try again later.') : netError(e)); } },
   pushoff: async b => { try { await during(b, Friends.quiet); } catch { } open('friends'); },
+  flip: () => Ring.flip(),
   scan, camera, seen: b => { Store.set('me', 'prefs', { ...prefs(), seen: b.dataset.d }); render(true); },
   braveok: () => { Store.set('me', 'brave', { ok: today() }); render(true); },
   goto: b => { const low = b.closest('.wk'); st.date = b.dataset.d; render(true); if (low) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); }, nav: b => goTab(b.dataset.v), add: () => open('add'), copy: () => open('copy'), manual: () => open('manual'),
@@ -985,8 +1019,8 @@ document.addEventListener('gesturestart', e => e.preventDefault(), { passive: fa
 const V = { today: vToday, trends: vTrends, plan: vPlan, foods: vFoods, profile: vProfile };
 let dirty = false, shown = '', shownDay = '';
 const counts = (wait, fresh) => Count.run(view, 'view', shown + shownDay, wait, fresh);
-/* Another day comes in from its side; the arrows, the buttons and the week stay, unless the week changes. */
-function turnDay(from) { slide([$('.pick h1'), $('#view .plate'), ...view.querySelectorAll('.mac,.two>*>.card:not(.week)'), E.monday(from) === E.monday(st.date) ? null : $('.wk')], from < st.date ? 1 : -1); }
+/* Another day comes in from its side. The plate and the macros stay and move from the old values to the new ones; the arrows, the buttons and the week stay too, unless the week changes. */
+function turnDay(from) { slide([$('.pick h1'), ...view.querySelectorAll('.two>*>.card:not(.week)'), E.monday(from) === E.monday(st.date) ? null : $('.wk')], from < st.date ? 1 : -1); }
 const route = () => V[location.hash.slice(1)] ? location.hash.slice(1) : 'today';
 const editing = () => view.contains(document.activeElement) && document.activeElement.matches('input:not([type=radio],[type=checkbox],[type=file]),select,textarea');
 const formOpen = () => view.querySelector('form[data-touched]');
@@ -995,7 +1029,7 @@ function render(force) {
   const setup = !P() || !programs().length, r = setup ? 'setup' : route(), y = scrollY, f = document.activeElement?.closest?.('#view [data-a]'), key = f && `#view [data-a="${f.dataset.a}"]${['d', 'id', 'n', 'k'].map(k => f.dataset[k] ? `[data-${k}="${f.dataset[k]}"]` : '').join('')}`;
   $('#nav').hidden = setup; document.querySelectorAll('nav a').forEach(a => a.hash.slice(1) === r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (!setup) Tabs.show(r, shown && shown !== 'setup' && shown !== r);
   if (setup && shown === 'setup' && !force) return;
-  const menu = Menu.on(), same = r === shown, fresh = r === 'today' && (!same || shownDay !== st.date) && !dlg.open, was = shownDay, held = !same || setup || dlg.open ? null : r === 'foods' ? Flow(view) : r === 'today' && was === st.date ? Fold.log() : null; view.innerHTML = setup ? vSetup() : V[r](); if (r === 'trends') drawTrends(); if (r !== shown) scrollTo(0, 0); else scrollTo(0, y); shown = r; shownDay = st.date; held?.after(); if (same && r === 'today' && was !== st.date && !dlg.open) turnDay(was); if (menu) same ? Menu.flip() : watchBack(); if (!setup) { Ring.icon(); const wait = Ring.grow(fresh); if (!dlg.open) counts(wait, fresh); } Sky.page(); Sky.bar(); if (key) $(key)?.focus({ preventScroll: true }); snap();
+  const menu = Menu.on(), same = r === shown, fresh = r === 'today' && !same && !dlg.open, was = shownDay, held = !same || setup || dlg.open ? null : r === 'foods' ? Flow(view) : r === 'today' && was === st.date ? Fold.log() : null; view.innerHTML = setup ? vSetup() : V[r](); if (r === 'trends') drawTrends(); if (r !== shown) scrollTo(0, 0); else scrollTo(0, y); shown = r; shownDay = st.date; held?.after(); const from = same && r === 'today' && was !== st.date && !dlg.open ? was : ''; if (from) turnDay(from); if (menu) same ? Menu.flip() : watchBack(); if (!setup) { Ring.icon(); const wait = Ring.grow(fresh, from); if (!dlg.open) counts(wait, fresh); Ring.bars(); } Sky.page(); Sky.bar(); if (key) $(key)?.focus({ preventScroll: true }); snap();
 }
 view.addEventListener('input', e => { const f = e.target.closest('#gform,#sform'); if (f) f.dataset.touched = 1; });
 document.addEventListener('focusout', () => setTimeout(() => dirty && render()));

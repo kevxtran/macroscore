@@ -387,10 +387,12 @@ ${gameOn() ? `<div class="wide card"><h2>${$t('Weekly MacroScore')}</h2>${shownW
 const avgText = (n, x) => n === 1 ? $t`Average of 1 complete day: ${x}` : $t`Average of ${n} complete days: ${x}`;
 const shownWeeks = () => { const from = E.addDays(today(), -st.range); return game().weeks.filter(w => w.start >= from); };
 function drawTrends() {
-  const a = series().slice(-st.range), dates = a.map(x => x.date), T = a.map(x => E.totals(day(x.date))), base = { dates, fmtDate: d => fmt(d), tick: v => v.toLocaleString(LOC) }, W = $('#cs') ? shownWeeks() : [];
+  /* A chart covers at least one week: before the first day it stays empty. */
+  const a = series().slice(-st.range); while (a.length < 7) a.unshift({ date: E.addDays(a[0].date, -1), blank: true });
+  const w = v => v == null ? null : kg2(v), dates = a.map(x => x.date), T = a.map(x => E.totals(day(x.date))), base = { dates, fmtDate: d => fmt(d), tick: v => v.toLocaleString(LOC) }, W = $('#cs') ? shownWeeks() : [];
   if (W.length) chart($('#cs'), { ...base, dates: W.map(w => w.start), label: $t('Weekly MacroScore over time'), bars: [{ v: W.map(w => w.score), color: 'var(--trend)' }], tip: i => $t`${W[i].score} points` });
-  chart($('#cw'), { ...base, label: $t('Trend weight over time'), dots: { v: a.map(x => x.scale && kg2(x.scale)), color: 'color-mix(in srgb,var(--mute) 65%,transparent)' }, lines: [{ v: a.map(x => kg2(x.trend)), color: 'var(--trend)' }], tip: i => `${$t('Trend')} ${N1(kg2(a[i].trend))} ${WU()}${a[i].scale ? `<br>${$t('Scale')} ${N1(kg2(a[i].scale))} ${WU()}` : ''}` });
-  chart($('#ce'), { ...base, label: $t('Estimated energy expenditure over time'), band: { lo: a.map(x => x.tdee - x.sd), hi: a.map(x => x.tdee + x.sd), color: 'var(--trend)' }, lines: [{ v: a.map(x => x.tdee), color: 'var(--trend)' }], tip: i => `${N0(a[i].tdee)} ± ${N0(a[i].sd)} kcal` });
+  chart($('#cw'), { ...base, label: $t('Trend weight over time'), room: kg2(5), dots: { v: a.map(x => w(x.scale || null)), color: 'color-mix(in srgb,var(--mute) 65%,transparent)' }, lines: [{ v: a.map(x => w(x.trend)), color: 'var(--trend)' }], tip: i => a[i].blank ? '–' : `${$t('Trend')} ${N1(kg2(a[i].trend))} ${WU()}${a[i].scale ? `<br>${$t('Scale')} ${N1(kg2(a[i].scale))} ${WU()}` : ''}` });
+  chart($('#ce'), { ...base, label: $t('Estimated energy expenditure over time'), band: { lo: a.map(x => x.blank ? null : x.tdee - x.sd), hi: a.map(x => x.blank ? null : x.tdee + x.sd), color: 'var(--trend)' }, lines: [{ v: a.map(x => x.tdee ?? null), color: 'var(--trend)' }], tip: i => a[i].blank ? '–' : `${N0(a[i].tdee)} ± ${N0(a[i].sd)} kcal` });
   chart($('#ci'), { ...base, label: $t('Calories eaten each day by macro, against target'), bars: MAC.map(m => ({ v: T.map(t => t[m[2]] * m[5]), color: `var(${m[3]})` })), lines: [{ v: dates.map(d => targetOn(d).k), color: 'var(--ink)' }], tip: i => `${$t`${N0(T[i][0])} of ${N0(targetOn(dates[i]).k)} kcal`}<br>${FCP.map(m => N0(T[i][m[2]]) + ' ' + $t(m[1])[0]).join(', ')}` });
 }
 
@@ -544,7 +546,7 @@ document.addEventListener('focusin', e => { if (e.target.matches?.('[data-calc]'
 if (TOUCH) document.addEventListener('click', e => { if (e.target !== padFor) return; const n = padFor.value.length, all = padFor.selectionStart === 0 && padFor.selectionEnd === n; if (!tapped) padFor.setSelectionRange(0, n); else if (all) padFor.setSelectionRange(n, n); tapped = true; Caret.draw(); });
 document.addEventListener('focusout', e => { const el = e.target; if (el !== padFor) return; settle(el); // not when its dialog has just been replaced
   setTimeout(() => { if (padFor === el && document.activeElement !== el) hidePad(); }, 40); });
-/* The keyboard of the device covers the lower part of the page without the page knowing. While it is open, a screen gets exactly the part that is left, so it can be scrolled to its end. */
+/* The keyboard of the device covers the lower part of the page without the page knowing. While it is open, a screen still covers everything, since the keyboard is translucent, and gets room below its content, so it can be scrolled to its end. */
 if (TOUCH && window.visualViewport) {
   const vv = visualViewport, h = document.documentElement; let was = false;
   const fit = () => {
@@ -844,7 +846,7 @@ const act = {
   flip: () => Ring.flip(),
   scan, camera, seen: b => { Store.set('me', 'prefs', { ...prefs(), seen: b.dataset.d }); render(true); },
   braveok: () => { Store.set('me', 'brave', { ok: today() }); render(true); },
-  goto: b => { const low = b.closest('.wk'); st.date = b.dataset.d; render(true); if (low) Snap.stop(), scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); }, nav: b => goTab(b.dataset.v), add: () => open('add'), copy: () => open('copy'), manual: () => open('manual'),
+  goto: b => { const low = b.closest('.wk'); st.date = b.dataset.d; render(true); if (low) toTop(); }, nav: b => goTab(b.dataset.v), add: () => open('add'), copy: () => open('copy'), manual: () => open('manual'),
   undo: () => { returning = true; try { undoFn?.(); } finally { returning = false; } undoFn = null; $('#toast').className = ''; },
   tab: b => open('add', { ...st.dlg.args, tab: b.dataset.t }),
   back: goBack, askkeep: () => ask.close(), askdrop: () => { ask.close(); if (!then) return leave(); st.dlg.args.dirty = false; exit(then); }, asksave: () => { const a = st.dlg.args, go = then; a.all = true; ask.close(); dlg.querySelector('form').requestSubmit(); if (go && st.dlg?.args !== a) exit(go); }, screen: b => open(b.dataset.n, b.dataset.k ? { k: b.dataset.k } : {}),
@@ -870,8 +872,9 @@ const act = {
 function fromEntry(e) { const per = e.n.map(v => v / e.g * 100), f = e.ref && byId(e.ref), ps = f?.ps || []; const m = /^([\d.]+) × (.+)$/.exec(e.u || ''), i = m ? ps.findIndex(x => x[1] === m[2]) : -1, amt = m && i >= 0 && Math.abs(ps[i][0] * +m[1] - e.g) < .6; return { food: { id: e.ref, name: e.name, per, ps }, pi: amt ? i : ps.length, amt: amt ? +m[1] : Math.round(e.g * 10) / 10 }; }
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act[b.dataset.a](b); else if (e.target === ask) { const q = ask.getBoundingClientRect(); if (e.clientY < q.top || e.clientX < q.left || e.clientX > q.right) ask.close(); } // beside it, not on its edge
-  const l = e.target.closest('#nav a'); if (l && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); exit(() => goTab(l.hash.slice(1))); } });
+  const l = e.target.closest('#nav a'); if (l && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); const to = l.hash.slice(1), up = to === route() && !dlg.open; exit(() => { goTab(to); if (up) toTop(); }); } });
 /* Replaces the address instead of adding one, so the edge swipe of the browser has no previous tab to go to. */
+const toTop = () => { Snap.stop(); scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); };
 const past = []; // the tabs seen before this one
 const goTab = r => { if (r !== route()) { past.push(route()); if (past.length > 30) past.shift(); } location.replace('#' + r); watchBack(); };
 const backTab = () => { const r = past.pop(); if (r) location.replace('#' + r); watchBack(); };

@@ -196,11 +196,11 @@ const Fold = (() => {
   const note = (el, k) => ({ el, k: k ?? el.dataset.was, out: el.classList.contains('gone'), busy: el.getAnimations().length > 0, p: pose(el) });
   const list = (box, sel, k) => [...box?.querySelectorAll(':scope>' + sel) || []].map(el => { el.dataset.was ??= el.dataset[k]; return note(el); });
   function log() {
-    if (calm.matches) return { after() { } }; const slots = list(view.querySelector('.slots'), '.slot', 'h').map(s => ({ ...s, kids: list(s.el, '.ent', 'id') })), none = [...view.querySelectorAll('.none')].map(el => note(el, 'none'));
+    if (calm.matches) return { after() { } }; const slots = list(view.querySelector('.slots'), '.slot', 'h').map(s => ({ ...s, kids: list(s.el, '.it', 'id') })), none = [...view.querySelectorAll('.none')].map(el => note(el, 'none'));
     return { after() {
       let box = view.querySelector('.slots'); const empty = view.querySelector('.none'); if (!box) { if (!slots.length) return; box = document.createElement('div'); box.className = 'slots'; empty.before(box); box.animate({ marginTop: ['14px', '0px'] }, { ...T, fill: 'forwards' }); } else if (none.length && !slots.length) box.animate({ marginTop: ['0px', '14px'] }, T);
       const now = new Map([...box.children].map(el => [el.dataset.h, el])); mend(box, slots, k => now.get(k)); for (const [h, el] of now) if (!slots.some(s => s.k === h)) grow(el);
-      for (const s of slots) { const el = now.get(s.k); if (!el || s.out) continue; const kids = new Map([...el.querySelectorAll('.ent')].map(x => [x.dataset.id, x])); mend(el, s.kids, k => kids.get(k)); for (const [id, x] of kids) if (!s.kids.some(q => q.k === id)) grow(x); }
+      for (const s of slots) { const el = now.get(s.k); if (!el || s.out) continue; const kids = new Map([...el.querySelectorAll('.it')].map(x => [x.dataset.id, x])); mend(el, s.kids, k => kids.get(k)); for (const [id, x] of kids) if (!s.kids.some(q => q.k === id)) grow(x); }
       const o = none[0]; if (empty) { if (!o || o.out || o.busy) grow(empty, o?.p); } else if (o) { box.after(o.el); if (!o.out) shut(o.el, o.p); }
     } };
   }
@@ -346,7 +346,7 @@ function vToday() {
 ${plate(t, g)}<div class="side"><div class="mac panel">${MAC.map(m => { const v = t[m[2]], x = g[m[0]], over = v - x >= .5, part = over && gameOn() && !D?.status && sc?.parts.find(q => q.key === m[0]), cost = part ? part.max - part.pts : 0, [cls, txt] = note(m, v, x, cost), [wide, more] = widths(v, x); return `<div data-c="${cost}"><div class="row sp"><span class="mn">${$t(m[1])}</span><span class="m">${$t`<b>${roll(m[0], v)}</b> of ${`<span class="aim">${N0(x)}</span>`} g`}</span></div><div class="bar"><i data-b="${m[0]}" style="width:${wide}%;background-color:${m[4]}"></i>${over ? `<i class="ex" data-b="x${m[0]}" style="width:${more}%"></i>` : ''}</div><p class="${cls}">${txt}</p></div>`; }).join('')}</div><div class="addl" role="group" aria-labelledby="addt"><b id="addt">${$t('Log food')}</b><div class="adds"><button class="add one" data-a="add" aria-label="${$t('Add food')}">${ICON.plus}</button><button class="add" data-a="scan" aria-label="${$t('Scan a barcode')}">${ICON.code}</button></div></div></div></div></section>
 <section class="band">${braveNote()}<div class="two"><div><div class="card log">${checkinDue() && rel === 0 ? `<div class="box row sp note"><b>${$t('Your weekly check-in is ready')}</b><button class="go" data-a="nav" data-v="plan">${$t('Review')}</button></div>` : ''}
 ${backupDue() && rel === 0 ? `<div class="box row sp note"><b class="grow">${$t('Your diary exists only on this device. Time for a backup.')}</b><button data-a="backup">${$t('Export')}</button></div>` : ''}
-<h2>${$t('Food log')}</h2>${es.length ? `<div class="slots">${Object.entries(hrs).sort((a, b) => b[0] - a[0]).map(([h, l]) => `<div class="slot" data-h="${h}"><div class="hr"><span>${new Date(2020, 0, 1, h).toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' })}</span><span>${roll('h' + h, l.reduce((a, x) => a + x[1].n[0], 0))} kcal</span></div>${l.map(([id, e]) => `<button class="ent" data-a="edit" data-id="${esc(id)}"><span><span class="nm">${named(e.name, brandOf(e))}</span><small class="mc">${mcs(e.n)}${e.u ? `<span class="sv">${esc($u(e.u))}</span>` : ''}</small></span>${kcl(e.n[0])}</button>`).join('')}</div>`).join('')}</div>` : `<p class="empty none">${rel === 0 ? $t('Nothing logged yet. Add a food, or copy a previous day.') : $t('Nothing logged on this day. Add a food, or copy a previous day.')}</p>`}
+<h2>${$t('Food log')}</h2>${es.length ? `<div class="slots">${Object.entries(hrs).sort((a, b) => b[0] - a[0]).map(([h, l]) => `<div class="slot" data-h="${h}"><div class="hr"><span>${new Date(2020, 0, 1, h).toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' })}</span><span>${roll('h' + h, l.reduce((a, x) => a + x[1].n[0], 0))} kcal</span></div>${l.map(([id, e]) => `<div class="it" data-id="${esc(id)}">${under('rmentry', esc(id))}<div class="itf"><button class="ent" data-a="edit" data-id="${esc(id)}"><span><span class="nm">${named(e.name, brandOf(e))}</span><small class="mc">${mcs(e.n)}${e.u ? `<span class="sv">${esc($u(e.u))}</span>` : ''}</small></span>${kcl(e.n[0])}</button></div></div>`).join('')}</div>`).join('')}</div>` : `<p class="empty none">${rel === 0 ? $t('Nothing logged yet. Add a food, or copy a previous day.') : $t('Nothing logged on this day. Add a food, or copy a previous day.')}</p>`}
 <div class="row" style="margin-top:16px"><button data-a="copy" style="min-height:44px">${$t('Copy a day')}</button></div></div></div>
 <div>${scoreBox(d, D, rel)}<div class="card week"><h2>${$t('Weekly progress')}</h2>${weekStrip()}</div></div></div><div class="two"><div><div class="card stack"><h2>${$t('Morning weight')}</h2><form id="wform" class="row"><label class="grow" for="wt">${$t`Weight, ${WU()}`}<input id="wt" ${CALC} autocomplete="off" placeholder="${N1(kg2(last().trend))}" value="${D?.weight ? I(Math.round(kg2(D.weight) * 10) / 10) : ''}"></label><button style="align-self:end">${$t('Save')}</button></form>
 <p class="m">${$t('Weigh in after waking, before eating. Leave it empty and save to remove it.')}</p></div></div>
@@ -436,7 +436,8 @@ function saveProgram(p, w, tdee, week) { return Store.set('programs', today(), {
 const portionOf = f => f.ps?.[0]?.[0] || 100;
 const star = f => `<button type="button" class="ic star" data-a="fav" data-id="${esc(f.id)}" aria-pressed="${!!f.fav}" aria-label="${f.fav ? $t('Remove from favorites') : $t('Add to favorites')}">${ICON.star}</button>`;
 /* One line per food. A swipe uncovers the buttons below it; everything they do is on the detail screen as well. */
-const foodRows = l => l.map(f => { const n = scale(f.per, portionOf(f)), id = esc(f.id); return `<div class="it"><div class="un l" aria-hidden="true"><span>${ICON.plus}${$t('Log')}</span></div><div class="un r" inert><button class="bin" data-a="rmfood" data-id="${id}">${ICON.bin}${$t('Delete')}</button></div>
+const under = (a, id) => `<div class="un l" aria-hidden="true"><span>${ICON.plus}${$t('Log')}</span></div><div class="un r" inert><button class="bin" data-a="${a}" data-id="${id}">${ICON.bin}${$t('Delete')}</button></div>`;
+const foodRows = l => l.map(f => { const n = scale(f.per, portionOf(f)), id = esc(f.id); return `<div class="it">${under('rmfood', id)}
 <div class="itf"><button class="ent" data-a="view" data-id="${id}"><span><span class="nm">${named(f.name, f.brand)}</span><small class="mc">${mcs(n)}<span class="sv">${esc($u(f.ps?.[0]?.[1] || '100 g'))}</span></small></span></button>${star(f)}${kcl(n[0])}</div></div>`; }).join('');
 /* Each section shows five foods, the latest or the favorites. A food counts as recent when it was logged or created. */
 st.fav = { food: false, recipe: false }; const age = f => Math.max(f.used || 0, /^[a-z0-9]{12}$/.test(f.id) ? parseInt(f.id.slice(0, 8), 36) : 0), noFav = () => $t('No favorites yet. Tap a star to add one.');
@@ -612,9 +613,10 @@ const unitsOf = f => [...(f.ps || []), [1, 'g'], [28.35, 'oz'], ...(f.liquid ? [
 const entryOf = (f, amt, u) => ({ name: f.name, g: Math.round(amt * u[0] * 10) / 10, u: u[1] === 'g' || u[1] === 'oz' ? `${amt} ${u[1]}` : `${amt} × ${u[1]}`, n: scale(f.per, amt * u[0]), ...(f.id ? { ref: f.id } : {}) });
 /* Logging from a list: how much it was, in the same place and form as the question about unsaved changes. */
 let quick = null;
-function quickLog(id) {
-  const f = byId(id); if (!f) return; Rows.shut(); hidePad(); quick = { f, u: unitsOf(f) };
-  ask.innerHTML = `<form id="lf" class="stack"><h2 id="askt">${named(f.name, f.brand)}</h2><div id="lfv"></div><div class="amt"><button type="button" data-a="less" aria-label="${$t('Less')}">−</button><label><span class="vh">${$t('Amount')}</span><input id="la" ${CALC} value="${f.ps?.length ? 1 : 100}"></label><button type="button" data-a="plus" aria-label="${$t('More')}">+</button></div><label><span class="vh">${$t('Unit')}</span><select id="lu">${unitOpts(quick.u, 0)}</select></label><button class="go">${$t('Add to food log')}</button><button type="button" data-a="askkeep">${$t('Cancel')}</button></form>`;
+/* e: an entry of the food log, to be logged once more on the day that is open. It starts with the same amount. */
+function quickLog(id, e) {
+  const o = !e ? null : e.quick || !e.g ? { food: { name: e.name, per: e.n }, pi: 0, amt: 1 } : fromEntry(e), f = o ? o.food : byId(id); if (!f) return; Rows.shut(); hidePad(); const bare = !!e && (e.quick || !e.g); quick = { f, bare, day: e ? st.date : '', u: bare ? [[100, '1 portion']] : unitsOf(f) };
+  ask.innerHTML = `<form id="lf" class="stack"><h2 id="askt">${named(f.name, f.brand || (e && brandOf(e)))}</h2><div id="lfv"></div><div class="amt"><button type="button" data-a="less" aria-label="${$t('Less')}">−</button><label><span class="vh">${$t('Amount')}</span><input id="la" ${CALC} value="${I(o ? o.amt : f.ps?.length ? 1 : 100)}"></label><button type="button" data-a="plus" aria-label="${$t('More')}">+</button></div><label${bare ? ' hidden' : ''}><span class="vh">${$t('Unit')}</span><select id="lu">${unitOpts(quick.u, o ? o.pi : 0)}</select></label><button class="go">${$t('Add to food log')}</button><button type="button" data-a="askkeep">${$t('Cancel')}</button></form>`;
   quickLive(); if (!ask.open) ask.showModal(); ask.focus();
 }
 const quickLive = () => { const u = quick.u[+$('#lu').value], a = num($('#la').value) || 0; $('#lfv').innerHTML = live(scale(quick.f.per, a * u[0]), true); Count.run($('#lfv'), 'lfv', quick); $('[data-a=less]').disabled = a <= quickStep(); };
@@ -798,7 +800,9 @@ function readBackup(text) {
 }
 
 /* ---------- actions ---------- */
-const del = a => { const { id } = a, d = a.date, e = day(d)?.entries[id]; leave(true); Ring.due(2); Store.patchDay(d, { entries: { [id]: null } }); const back = tally([e], -1); toast($t`Deleted ${e.name}`, () => { Ring.due(2); Store.patchDay(d, { entries: { [id]: e } }); back(); }); };
+/* Takes an entry out of the food log. see: the ring comes into view and shows it; a swipe in the list leaves the page where it is. */
+function takeOut(id, d, see) { const e = day(d)?.entries[id]; if (!e) return; if (see) Ring.due(2); Store.patchDay(d, { entries: { [id]: null } }); const back = tally([e], -1); toast($t`Deleted ${e.name}`, () => { if (see) Ring.due(2); Store.patchDay(d, { entries: { [id]: e } }); back(); }); }
+const del = a => { leave(true); takeOut(a.id, a.date, true); };
 const logToday = e => addEntries([e], today(), $t`${e.name} added to today’s food log`);
 function delFood(id) { const f = Store.data.foods[id]; gentle(() => { Store.del('foods', id); refresh(); }); toast($t`Deleted ${f.name}. Logged entries stay.`, () => gentle(() => { saveFood(id, f); refresh(); })); }
 /* The star jumps up and throws off sparks. Taking it back is quieter. */
@@ -824,7 +828,7 @@ const act = {
   view: b => { Grow.from(b); open('portion', { food: { id: b.dataset.id }, view: true }); },
   fav: b => { const id = b.dataset.id, b0 = base.get(id), was = Store.data.foods[id] || { name: b0.name, per: [...b0.per], ps: b0.ps.map(x => [...x]) }, { fav, ...f } = was;
     if (fav && b0 && !f.uses && !f.brand && String(f.per) === String(b0.per)) Store.del('foods', id); else saveFood(id, fav ? f : { ...f, fav: true }); // a food from the built-in list was only here for its star
-    refresh(); const el = (dlg.open ? dlg : view).querySelector(`.star[data-id="${CSS.escape(id)}"]`); if (el) pop(el, !fav); }, rmfood: b => delFood(b.dataset.id), sortdir: () => { const [by, dir] = sortOf(st.dlg.args.k); setSort(by, -dir); $('#sbar [data-a=sortdir]').focus({ preventScroll: true }); },
+    refresh(); const el = (dlg.open ? dlg : view).querySelector(`.star[data-id="${CSS.escape(id)}"]`); if (el) pop(el, !fav); }, rmfood: b => delFood(b.dataset.id), rmentry: b => takeOut(b.dataset.id, st.date), sortdir: () => { const [by, dir] = sortOf(st.dlg.args.k); setSort(by, -dir); $('#sbar [data-a=sortdir]').focus({ preventScroll: true }); },
   listfav: b => { const a = st.dlg.args; a.fav = !a.fav; b.setAttribute('aria-pressed', a.fav); listRows(); }, togfav,
   friends: () => open('friends'), privacy: () => { if ($('#fname')) st.dlg.args.fname = $('#fname').value; open('privacy'); },
   invite: async b => { const a = st.dlg?.args; try { const c = await during(b, Friends.invite); if (st.dlg?.args === a) open('invite', { link: Share.base() + '#f=' + c }); } catch (e) { toast(netError(e)); } },
@@ -882,7 +886,7 @@ const submit = {
   pf() { liveP(); const a = st.dlg.args; if (!(a.g > 0)) return $('#amt').focus(); const e = entryOf(a.food, a.amt, a.units[a.pi]);
     if (a.recipe) { a.recipe.r.items.push(e); a.recipe.dirty = true; return open('recipe', a.recipe); } e.t = $('#ptime')?.value || now();
     if (a.id) { Store.patchDay(a.date, { entries: { [a.id]: e } }); leave(); return toast($t('Entry saved')); } if (a.view) { leave(); return logToday(e); } st.stack.some(x => x.name === 'add') ? open('add', { tab: 'search' }) : close(); addEntries([e]); },
-  lf() { const u = quick.u[+$('#lu').value], a = num($('#la').value); if (!(a > 0)) return $('#la').focus(); hidePad(); ask.close(); logToday(entryOf(quick.f, a, u)); },
+  lf() { const u = quick.u[+$('#lu').value], a = num($('#la').value); if (!(a > 0)) return $('#la').focus(); hidePad(); ask.close(); const x = entryOf(quick.f, a, u); if (quick.bare) Object.assign(x, { g: 0, u: '', quick: true }); quick.day ? addEntries([x], quick.day) : logToday(x); },
   qform() { const [p, c, f] = ['p', 'c', 'f'].map(k => num($('#q' + k).value)), k = num($('#qk').value) || p * 4 + c * 4 + f * 9; if (!k) return $('#qp').focus(); const n = Array(E.NUTS).fill(0); n[0] = k; n[1] = p; n[2] = c; n[3] = f; addEntries([{ name: $('#qn').value.trim() || $t('Quick add'), quick: true, g: 0, u: '', n, t: $('#qt').value || now() }]); $('#qform').reset(); },
   qe() { const a = st.dlg.args, n = [...a.e.n];[0, 1, 2, 3].forEach(i => n[i] = Math.max(0, num($('#e' + i).value))); Store.patchDay(a.date, { entries: { [a.id]: { name: $('#en').value.trim() || a.e.name, n, t: $('#et').value || a.e.t } } }); leave(); toast($t('Entry saved')); },
   cform() { const c = $('#cnum').value.replace(/\D/g, ''); if (!Barcode.valid(c)) return $('#cmsg').textContent = $t('That number is not a valid barcode. Please check the digits.'); Barcode.stop(); found(c); },
@@ -934,7 +938,7 @@ const Rows = (() => {
   }, { passive: false });
   function end() {
     if (!g) return; const { el, base, on, dx, v } = g; g = null; if (!on) return;
-    if (dx > 0) { settle(el, 0); if (dx >= FAR) setTimeout(() => { if (el.isConnected) quickLog(el.querySelector('.ent').dataset.id); }, calm.matches ? 0 : 160); return; } // the row slides back, then the question comes up
+    if (dx > 0) { settle(el, 0); if (dx >= FAR) setTimeout(() => { const b = el.querySelector('.ent'); if (el.isConnected) quickLog(b.dataset.id, b.dataset.a === 'edit' && day(st.date)?.entries[b.dataset.id]); }, calm.matches ? 0 : 160); return; } // the row slides back, then the question comes up
     const out = -v, share = -dx / RIGHT; settle(el, dx && (out > .4 || out > -.4 && share > (base ? .7 : .45)) ? -RIGHT : 0);
   }
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', () => { if (g?.on) settle(g.el, g.base); g = null; });
@@ -943,19 +947,24 @@ const Rows = (() => {
   return { shut };
 })();
 
-/* ---------- the menu bar: it swells around the selected tab, and swiping ---------- */
+const onPlate = el => !!el.closest?.('.hero') && !el.closest('.side'); // the upper part of Today, with the date
+/* ---------- the menu bar, and swiping ---------- */
 const Tabs = (() => {
-  const nav = $('#nav'), links = [...nav.querySelectorAll('a')], ids = links.map(a => a.hash.slice(1)), RISE = 7, SIDE = 24, ROUND = 14;
+  const nav = $('#nav'), links = [...nav.querySelectorAll('a')], ids = links.map(a => a.hash.slice(1)), RISE = 7, ROUND = 14, SOFT = 5, FADE = 12;
   for (const a of links) a.innerHTML = ICON[a.hash.slice(1)];
-  nav.insertAdjacentHTML('afterbegin', '<svg id="wave" aria-hidden="true"><defs><linearGradient id="hg" gradientUnits="userSpaceOnUse"><stop offset="0" class="o"/><stop class="f"/><stop class="f"/><stop offset="1" class="o"/></linearGradient><clipPath id="wc"><path/></clipPath></defs><path class="bg"/><rect class="hi" x="-20" y="0" height="80" fill="url(#hg)" clip-path="url(#wc)"/><path class="ln"/></svg>'); const outline = nav.querySelectorAll('#wave path'), hue = nav.querySelector('#hg'), ease = q => { q = Math.max(0, Math.min(1, q)); return q * q * (3 - 2 * q); };
+  nav.insertAdjacentHTML('afterbegin', '<svg id="wave" aria-hidden="true"><defs><linearGradient id="hg" gradientUnits="userSpaceOnUse"><stop offset="0" class="o"/><stop class="f"/><stop class="f"/><stop offset="1" class="o"/></linearGradient><clipPath id="wc"><path/></clipPath></defs><path class="bg"/><rect class="hi" x="-20" y="0" height="80" fill="url(#hg)" clip-path="url(#wc)"/><path class="ln"/></svg>'); const outline = nav.querySelectorAll('#wave path'), hue = nav.querySelector('#hg');
   let at = 0, frame = 0;
-  /* Draws the bar as one outline that swells around the selected tab, in height and at the ends in length too. p may lie between two tabs: 1.5 is halfway from the second to the third. */
+  /* Draws the bar and the square around the selected tab as one outline. The square stands out by the same amount on every side, at the ends of the bar too; where the two shapes meet, the corner is rounded off. p may lie between two tabs: 1.5 is halfway from the second to the third. */
+  const cap = d => d < ROUND ? ROUND - Math.sqrt(Math.max(0, ROUND ** 2 - (ROUND - d) ** 2)) : 0;
+  /* One upper corner of the square, seen from its side inwards: a small round of radius q leads up from the bar, then follows the corner itself. */
+  const corner = q => { const dx = Math.sqrt((ROUND + q) ** 2 - (ROUND - RISE + q) ** 2), from = q ? ROUND - dx : 0, to = q ? from + dx * q / (ROUND + q) : 0; return { from, to, y: d => d < from ? 999 : d < to ? RISE - q + Math.sqrt(Math.max(0, q * q - (d - from) ** 2)) : cap(d) }; };
   function draw(p) {
     at = p = Math.max(0, Math.min(ids.length - 1, p)); const W = nav.clientWidth, H = nav.clientHeight; if (!W) return;
-    const mid = i => links[i].offsetLeft + links[i].offsetWidth / 2, i = Math.floor(p), c = mid(i) + (mid(Math.min(i + 1, ids.length - 1)) - mid(i)) * (p - i), half = links[0].offsetWidth / 2 + RISE - 4;
-    const swell = x => Math.min(ease((x - c + half + SIDE) / SIDE), ease((c + half + SIDE - x) / SIDE)), l = -RISE * swell(0), r = W + RISE * swell(W), a = l + ROUND, b = r - ROUND, top = x => RISE - RISE * swell(x), low = x => 2 * RISE + H - top(x), f = v => v.toFixed(2), arc = (x, y) => `A${ROUND} ${ROUND} 0 0 1 ${f(x)} ${f(y)}`, xs = []; for (let x = a; x < b; x += 3) xs.push(x); xs.push(b);
-    const d = `M${f(l)} ${f(top(a) + ROUND)}${arc(a, top(a))}${xs.map(x => `L${f(x)} ${f(top(x))}`).join('')}${arc(r, top(b) + ROUND)}L${f(r)} ${f(low(b) - ROUND)}${arc(b, low(b))}${xs.reverse().map(x => `L${f(x)} ${f(low(x))}`).join('')}${arc(l, low(a) - ROUND)}z`;
-    for (const x of outline) x.setAttribute('d', d); const x1 = c - half - SIDE - 60 * swell(0), x2 = c + half + SIDE + 60 * swell(W), stops = hue.children; hue.setAttribute('x1', x1); hue.setAttribute('x2', x2); stops[1].setAttribute('offset', 1.35 * SIDE / (x2 - x1)); stops[2].setAttribute('offset', 1 - 1.35 * SIDE / (x2 - x1)); nav.querySelector('.hi').setAttribute('width', W + 40);
+    const mid = i => links[i].offsetLeft + links[i].offsetWidth / 2, i = Math.floor(p), c = mid(i) + (mid(Math.min(i + 1, ids.length - 1)) - mid(i)) * (p - i), half = links[0].offsetWidth / 2, a = c - half, b = c + half, l = Math.min(0, a), r = Math.max(W, b), f = v => v.toFixed(2);
+    const near = v => SOFT * Math.max(0, Math.min(1, v / ROUND)), A = corner(near(a)), B = corner(near(W - b)), top = x => Math.min(x < 0 || x > W ? 999 : RISE + cap(Math.min(x, W - x)), x < c ? A.y(x - a) : B.y(b - x)), low = x => 2 * RISE + H - top(x), xs = [];
+    for (const [e, s] of [[0, 1], [W, -1], [a, 1], [b, -1]]) for (let k = 0; k <= 16; k++) xs.push(e + s * ROUND * (1 - Math.cos(k / 16 * Math.PI / 2))); for (let k = 0; k <= 8; k++) xs.push(a + A.from + (A.to - A.from) * k / 8, b - B.from - (B.to - B.from) * k / 8); const run = xs.filter(x => x >= l && x <= r).sort((x, y) => x - y);
+    const d = 'M' + run.map(x => `${f(x)} ${f(top(x))}`).join('L') + 'L' + run.reverse().map(x => `${f(x)} ${f(low(x))}`).join('L') + 'z'; for (const x of outline) x.setAttribute('d', d);
+    const x1 = a - FADE * Math.min(1, Math.max(0, -a / RISE)), x2 = b + FADE * Math.min(1, Math.max(0, (b - W) / RISE)), stops = hue.children; hue.setAttribute('x1', x1); hue.setAttribute('x2', x2); stops[1].setAttribute('offset', FADE / (x2 - x1)); stops[2].setAttribute('offset', 1 - FADE / (x2 - x1)); nav.querySelector('.hi').setAttribute('width', W + 40);
     links.forEach((x, n) => x.style.setProperty('--on', Math.max(0, 1 - Math.abs(n - p))));
   }
   function glide(to) { cancelAnimationFrame(frame); if (calm.matches || !nav.clientWidth) return draw(to); const from = at, t0 = performance.now(), step = t => { const q = Math.min(1, Math.max(0, (t - t0) / 340)); draw(from + (to - from) * (1 - (1 - q) ** 3)); if (q < 1) frame = requestAnimationFrame(step); }; frame = requestAnimationFrame(step); }
@@ -965,7 +974,7 @@ const Tabs = (() => {
 
   /* Swiping the page, or sliding along the bar. On a chart only a quick swipe counts, a slow drag reads its values. Typed text that is not saved yet keeps the page in place. A row that can be swiped itself comes first. */
   let g = null; const rest = () => { view.style.transform = view.style.opacity = ''; }, shift = q => { view.style.transform = `translateX(${-q * innerWidth * .45}px)`; view.style.opacity = 1 - Math.min(.8, Math.abs(q) * 1.1); };
-  const begin = (e, bar) => { const t = e.touches[0]; g = null; if (e.touches.length > 1 || dlg.open || nav.hidden || editing() || formOpen() || !bar && (t.clientX <= EDGE || e.target.closest('input,select,textarea,.scroll,.it'))) return; g = { chart: !bar && !!e.target.closest('.chart'), x: t.clientX, y: t.clientY, t: e.timeStamp, bar, on: false, d: 0 }; };
+  const begin = (e, bar) => { const t = e.touches[0]; g = null; if (e.touches.length > 1 || dlg.open || nav.hidden || editing() || formOpen() || !bar && (t.clientX <= EDGE || e.target.closest('input,select,textarea,.scroll,.it') || onPlate(e.target))) return; g = { chart: !bar && !!e.target.closest('.chart'), x: t.clientX, y: t.clientY, t: e.timeStamp, bar, on: false, d: 0 }; };
   const nearest = x => { const b = links.map(a => { const q = a.getBoundingClientRect(); return q.left + q.width / 2; }); let i = 0; while (i < b.length - 1 && x > b[i + 1]) i++; return i === b.length - 1 ? i : i + Math.max(0, Math.min(1, (x - b[i]) / (b[i + 1] - b[i]))); };
   const move = e => {
     if (!g) return; if (e.touches.length > 1) return cancel(); const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
@@ -1001,6 +1010,19 @@ const Tabs = (() => {
   document.addEventListener('touchcancel', () => { if (s?.mode === 'back') { still(); glide(index); } s = null; });
   return { show };
 })();
+/* Swiping the plate changes the day, to the left the next one. Plate and date follow the finger a little; at the first and the last day they hardly move. */
+{
+  let g = null; const parts = () => [$('#view .plb'), $('.pick h1')].filter(Boolean), put = x => { for (const el of parts()) el.style.transform = x ? `translateX(${x}px)` : ''; }, home = (els, x) => { if (!calm.matches && x) for (const el of els) el.animate([{ transform: `translateX(${x}px)` }, { transform: 'none' }], { duration: 420, easing: SPRING }); };
+  const stop = () => { const x = g?.off; g = null; put(0); home(parts(), x); };
+  view.addEventListener('touchstart', e => { const t = e.touches[0]; if (g?.on) stop(); g = null; if (e.touches.length > 1 || dlg.open || t.clientX <= EDGE || editing() || formOpen() || !onPlate(e.target)) return; g = { x: t.clientX, y: t.clientY, t: e.timeStamp, on: false, dx: 0, off: 0 }; }, { passive: true });
+  view.addEventListener('touchmove', e => {
+    if (!g) return; if (e.touches.length > 1) return stop(); const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+    if (!g.on) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { g = null; return; } if (Math.abs(dx) < 12 || Math.abs(dx) < 1.4 * Math.abs(dy)) return; g.on = true; g.x += Math.sign(dx) * 12; return e.cancelable && e.preventDefault(); }
+    if (e.cancelable) e.preventDefault(); const to = E.addDays(st.date, dx < 0 ? 1 : -1), free = to >= SINCE && to <= today(), far = free ? 84 : 20; g.dx = dx; g.v = dx / Math.max(1, e.timeStamp - g.t); g.to = free && (Math.abs(dx) > 52 || Math.abs(dx) > 18 && Math.abs(g.v) > .28) ? to : ''; put(g.off = Math.sign(dx) * far * (1 - Math.exp(-Math.abs(dx) / (free ? 130 : 90))));
+  }, { passive: false });
+  view.addEventListener('touchend', e => { if (!g?.on) { g = null; return; } if (e.cancelable) e.preventDefault(); const { to, off } = g; if (!to) return stop(); g = null; put(0); st.date = to; render(true); home([$('#view .plb')], off); });
+  view.addEventListener('touchcancel', () => { if (g?.on) stop(); g = null; });
+}
 /* The highlight of a choice glides from the old one to the new one, also when the page has been drawn again in between. The text changes its colour on the way. */
 {
   const ALL = '.chips,.seg,.wk', SEL = 'input[type=radio]:checked+span,button[aria-pressed=true],button[aria-current]', pick = g => g.matches('.seg') ? '::after' : '::before', key = g => g.className + (g.querySelector('input')?.name || g.querySelector('[data-d]')?.dataset.d || ''), items = g => [...g.querySelectorAll('input+span,button')], T = { duration: 320, easing: 'cubic-bezier(.35,0,.15,1)' }; let mem = null;

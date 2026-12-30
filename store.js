@@ -10,10 +10,12 @@
   /* This device's own database: one record per document, keyed "collection/id". */
   const old = c => { try { return JSON.parse(localStorage.getItem('steady-plate.' + c)) || {}; } catch { return {}; } };
   let idb, tabs;
-  const tx = work => new Promise((ok, no) => { const t = idb.transaction('docs', 'readwrite', { durability: 'strict' }); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); work(t.objectStore('docs')); });
+  const once = work => new Promise((ok, no) => { const t = idb.transaction('docs', 'readwrite', { durability: 'strict' }); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); work(t.objectStore('docs')); });
+  const connect = async () => { idb = await new Promise((ok, no) => { const r = indexedDB.open('steady-plate', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error); }); idb.onversionchange = () => idb.close(); };
+  /* A phone may cut the connection while the app is in the background. Then it is opened anew and the write is repeated once. */
+  const tx = work => once(work).catch(async e => { if (e?.name === 'QuotaExceededError') throw e; await connect(); return once(work); });
   async function openLocal() {
-    idb = await new Promise((ok, no) => { const r = indexedDB.open('steady-plate', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error); });
-    idb.onversionchange = () => idb.close();
+    await connect();
     const read = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }), st = idb.transaction('docs').objectStore('docs');
     const [keys, vals] = await Promise.all([read(st.getAllKeys()), read(st.getAll())]);
     const put = (k, v) => { const i = k.indexOf('/'); Store.data[k.slice(0, i)][k.slice(i + 1)] = v; };

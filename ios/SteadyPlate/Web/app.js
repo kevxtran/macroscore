@@ -661,7 +661,7 @@ D.portion = a => { if (a.view) a.food = byId(a.food.id) || a.food; const f = a.f
   return '<i class="sky"><i></i></i>' + bare(known ? star({ fav: mine?.fav, id: f.id }) : '', `<h2 id="dlgt">${named(f.name, f.brand || brandOf({ ref: f.id }))}</h2>`) + `<form id="pf" class="db">${a.scan ? `<div id="nf"></div>${one && one !== 100 ? basis(a.basis, one) : ''}` : '<div id="lv"></div>'}
 <div class="f3${a.recipe ? ' f2' : ''}"><label><span>${$t('Amount')}</span><input id="amt" ${CALC} value="${I(a.amt)}"></label><label><span>${$t('Unit')}</span><select id="unit">${unitOpts(u, a.pi)}</select></label>${a.recipe ? '' : `<label><span>${$t('Time')}</span><input type="time" id="ptime" value="${esc(a.t || now())}"></label>`}</div>${a.scan ? '<div id="lv" class="panel"></div>' : ''}
 <div class="panel nt"><table><tbody id="ln"></tbody></table><details><summary>${$t('More nutrients')}</summary><table><tbody id="lm"></tbody></table></details></div>
-${r ? `<div class="panel ing"><h3>${$t('Ingredients')}, ${$t`${N1(r.servings)} servings`}</h3>${r.items.map(x => `<div class="ent"><span>${named(nameOf(x), brandOf(x))}<br><small>${esc($u(x.u))}</small></span>${kcl(x.n[0])}</div>`).join('')}<button type="button" data-a="pickitems">${$t('Add ingredients to my foods')}</button></div>` : ''}<div class="foot"><b class="fog" aria-hidden="true"><i></i></b><div class="acts">${tools}<button class="go">${a.id ? $t('Save') : a.recipe ? $t('Add') : $t('Log')}</button></div></div></form>`; };
+${r ? `<div class="panel ing"><h3>${$t('Ingredients')}, ${$t`${N1(r.servings)} servings`}</h3>${r.items.map(x => `<div class="ent"><span>${named(nameOf(x), brandOf(x))}<br><small>${esc($u(x.u))}</small></span>${kcl(x.n[0])}</div>`).join('')}<button type="button" data-a="pickitems">${$t('Add ingredients to my foods')}</button></div>` : ''}<div class="foot"><b class="fog" aria-hidden="true"><i></i></b><div class="acts"><button class="go">${a.id ? $t('Save') : a.recipe ? $t('Add') : $t('Log')}</button>${tools}</div></div></form>`; };
 D.portion.after = () => liveP(); // no field is chosen, so the facts stay in view
 function liveP() { const a = st.dlg.args; a.amt = num($('#amt').value); a.pi = +$('#unit').value; a.g = a.amt * a.units[a.pi][0]; const n = scale(a.food.per, a.g); const [, unit] = a.units[a.pi], cap = unit === 'g' || unit === 'oz' || unit === 'ml' ? `${N1(a.amt || 0)} ${unit}` : `${a.amt === 1 ? '' : N1(a.amt || 0) + ' × '}${esc(unitName(unit))} (${N1(a.g || 0)} g)`; $('#lv').innerHTML = a.scan ? live(n, true) : large(n, cap); Count.run($('#lv'), 'lv', a); const s = a.scan ? scale(a.food.per, a.basis === 'p' ? a.food.ps[0][0] : 100) : n; if (a.scan) { $('#nf').innerHTML = large(s, a.basis === 'p' ? `${$t('Per portion')} (${N1(a.food.ps[0][0])} g)` : $t('Per 100 g')); Count.run($('#nf'), 'nf', a); } $('#ln').innerHTML = nutRows(s, LABEL.slice(1, 7)); $('#lm').innerHTML = nutRows(s, LABEL.slice(7)); }
 D.quickedit = a => head($t('Edit entry'), tool('delentry', ICON.bin, $t('Delete entry'))) + `<form id="qe" class="db"><div class="fl"><label><span>${$t('Name')}</span><input id="en" value="${esc(a.e.name)}"></label>${[[$t('Calories'), 0], [$t('Fat'), 3], [$t('Carbs'), 2], [$t('Protein'), 1]].map(([l, i]) => `<label><span>${dot(i)}${l}</span><input id="e${i}" ${CALC} value="${I(a.e.n[i])}"></label>`).join('')}<label><span>${$t('Time')}</span><input type="time" id="et" value="${esc(a.e.t)}"></label></div><button class="go">${$t('Save')}</button></form>`;
@@ -898,14 +898,16 @@ const act = {
 };
 function fromEntry(e) { const per = e.n.map(v => v / e.g * 100), f = e.ref && byId(e.ref), ps = f?.ps || []; const m = /^([\d.]+) × (.+)$/.exec(e.u || ''), i = m ? ps.findIndex(x => x[1] === m[2]) : -1, amt = m && i >= 0 && Math.abs(ps[i][0] * +m[1] - e.g) < .6; return { food: { id: e.ref, name: nameOf(e), per, ps }, pi: amt ? i : ps.length, amt: amt ? +m[1] : Math.round(e.g * 10) / 10 }; }
 
+let lastTap = {}; // two quick taps on Today lead back to the current day
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act[b.dataset.a](b); else if (e.target === ask) { const q = ask.getBoundingClientRect(); if (e.clientY < q.top || e.clientX < q.left || e.clientX > q.right) ask.close(); } // beside it, not on its edge
-  const l = e.target.closest('#nav a'); if (l && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); const to = l.hash.slice(1), up = to === route() && !dlg.open; exit(() => { goTab(to); if (up) toTop(); }); } });
+  const l = e.target.closest('#nav a'); if (l && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); const to = l.hash.slice(1), up = to === route() && !dlg.open, twice = up && lastTap.to === to && e.timeStamp - lastTap.t < 450; lastTap = { to, t: e.timeStamp };
+    exit(() => { goTab(to); if (twice && to === 'today' && st.date !== today()) { st.date = today(); render(true); } if (up) toTop(); }); } });
 /* Replaces the address instead of adding one, so the edge swipe of the browser has no previous tab to go to. */
 /* Whatever is opened comes into view by itself; what is closed gives the page its old place back. */
 const Unfold = (() => {
   const before = new WeakMap(); let tapped = null, raf = 0; const stop = () => cancelAnimationFrame(raf);
   const boxOf = el => dlg.contains(el) ? dlg : document.scrollingElement;
-  function glide(box, to) { stop(); Snap.stop(); const from = box.scrollTop, t0 = performance.now(), ms = calm.matches ? 0 : 340; const f = now => { const k = ms ? Math.min(1, Math.max(0, now - t0) / ms) : 1; box.scrollTop = from + (to - from) * (1 - (1 - k) ** 3); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
+  function glide(box, to, time = 340) { stop(); Snap.stop(); const from = box.scrollTop, t0 = performance.now(), ms = calm.matches ? 0 : time; const f = now => { const k = ms ? Math.min(1, Math.max(0, now - t0) / ms) : 1; box.scrollTop = from + (to - from) * (1 - (1 - k) ** 3); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
   /* The end of el should be above the menu bar, but its start never leaves the screen. */
   function show(el, last = el) {
     const box = boxOf(el), inside = box === dlg, foot = inside && dlg.querySelector('.foot'), bar = $('#nav'), ends = [innerHeight]; for (const x of [bar, foot]) if (x && x.checkVisibility?.() !== false && x.getClientRects().length && getComputedStyle(x).position !== 'static') ends.push(x.getBoundingClientRect().top);
@@ -913,10 +915,10 @@ const Unfold = (() => {
   }
   document.addEventListener('click', e => { const s = e.target.closest?.('summary'); if (s) tapped = s.parentNode; }, true);
   document.addEventListener('toggle', e => { const d = e.target; if (d !== tapped || !d.isConnected) return; tapped = null; const box = boxOf(d); if (d.open) { before.set(d, box.scrollTop); show(d, d.lastElementChild); } else if (before.has(d)) glide(box, Math.min(before.get(d), box.scrollTop)); }, true);
-  for (const n of ['touchstart', 'wheel']) addEventListener(n, stop, { passive: true, capture: true });
-  return { show };
+  for (const n of ['touchstart', 'pointerdown', 'wheel']) addEventListener(n, stop, { passive: true, capture: true });
+  return { show, glide };
 })(), reveal = el => el && Unfold.show(el);
-const toTop = () => { Snap.stop(); scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); };
+const toTop = () => Unfold.glide(document.scrollingElement, 0, 460); // the browser's own smooth scrolling gives up when the page is drawn again on the way
 const past = []; // the tabs seen before this one
 const goTab = r => { if (r !== route()) { past.push(route()); if (past.length > 30) past.shift(); } location.replace('#' + r); watchBack(); };
 const backTab = () => { const r = past.pop(); if (r) location.replace('#' + r); watchBack(); };
@@ -1031,22 +1033,15 @@ const Rows = (() => {
 const onPlate = el => !!el.closest?.('.hero') && !el.closest('.side'); // the upper part of Today, with the date
 /* ---------- the menu bar, and swiping ---------- */
 const Tabs = (() => {
-  const nav = $('#nav'), links = [...nav.querySelectorAll('a')], ids = links.map(a => a.hash.slice(1)), RISE = 7, ROUND = 14, SOFT = 5, FADE = 12;
+  const nav = $('#nav'), links = [...nav.querySelectorAll('a')], ids = links.map(a => a.hash.slice(1)), STRETCH = 16;
   for (const a of links) a.innerHTML = ICON[a.hash.slice(1)];
-  nav.insertAdjacentHTML('afterbegin', '<svg id="wave" aria-hidden="true"><defs><linearGradient id="hg" gradientUnits="userSpaceOnUse"><stop offset="0" class="o"/><stop class="f"/><stop class="f"/><stop offset="1" class="o"/></linearGradient><clipPath id="wc"><path/></clipPath></defs><path class="bg"/><rect class="hi" x="-20" y="0" height="80" fill="url(#hg)" clip-path="url(#wc)"/><path class="ln"/></svg>'); const outline = nav.querySelectorAll('#wave path'), hue = nav.querySelector('#hg');
+  nav.insertAdjacentHTML('afterbegin', '<i id="pill" aria-hidden="true"></i>'); const pill = $('#pill');
   let at = 0, frame = 0;
-  /* Draws the bar and the square around the selected tab as one outline. The square stands out by the same amount on every side, at the ends of the bar too; where the two shapes meet, the corner is rounded off. p may lie between two tabs: 1.5 is halfway from the second to the third. */
-  const cap = d => d < ROUND ? ROUND - Math.sqrt(Math.max(0, ROUND ** 2 - (ROUND - d) ** 2)) : 0;
-  /* One upper corner of the square, seen from its side inwards: a small round of radius q leads up from the bar, then follows the corner itself. */
-  const corner = q => { const dx = Math.sqrt((ROUND + q) ** 2 - (ROUND - RISE + q) ** 2), from = q ? ROUND - dx : 0, to = q ? from + dx * q / (ROUND + q) : 0; return { from, to, y: d => d < from ? 999 : d < to ? RISE - q + Math.sqrt(Math.max(0, q * q - (d - from) ** 2)) : cap(d) }; };
+  /* Puts the pill behind the selected tab. p may lie between two tabs: 1.5 is halfway from the second to the third, where the pill is a little longer. */
   function draw(p) {
-    at = p = Math.max(0, Math.min(ids.length - 1, p)); const W = nav.clientWidth, H = nav.clientHeight; if (!W) return;
-    const mid = i => links[i].offsetLeft + links[i].offsetWidth / 2, i = Math.floor(p), c = mid(i) + (mid(Math.min(i + 1, ids.length - 1)) - mid(i)) * (p - i), half = links[0].offsetWidth / 2, a = c - half, b = c + half, l = Math.min(0, a), r = Math.max(W, b), f = v => v.toFixed(2);
-    const near = v => SOFT * Math.max(0, Math.min(1, v / ROUND)), A = corner(near(a)), B = corner(near(W - b)), top = x => Math.min(x < 0 || x > W ? 999 : RISE + cap(Math.min(x, W - x)), x < c ? A.y(x - a) : B.y(b - x)), low = x => 2 * RISE + H - top(x), xs = [];
-    for (const [e, s] of [[0, 1], [W, -1], [a, 1], [b, -1]]) for (let k = 0; k <= 16; k++) xs.push(e + s * ROUND * (1 - Math.cos(k / 16 * Math.PI / 2))); for (let k = 0; k <= 8; k++) xs.push(a + A.from + (A.to - A.from) * k / 8, b - B.from - (B.to - B.from) * k / 8); const run = xs.filter(x => x >= l && x <= r).sort((x, y) => x - y);
-    const d = 'M' + run.map(x => `${f(x)} ${f(top(x))}`).join('L') + 'L' + run.reverse().map(x => `${f(x)} ${f(low(x))}`).join('L') + 'z'; for (const x of outline) x.setAttribute('d', d);
-    const x1 = a - FADE * Math.min(1, Math.max(0, -a / RISE)), x2 = b + FADE * Math.min(1, Math.max(0, (b - W) / RISE)), stops = hue.children; hue.setAttribute('x1', x1); hue.setAttribute('x2', x2); stops[1].setAttribute('offset', FADE / (x2 - x1)); stops[2].setAttribute('offset', 1 - FADE / (x2 - x1)); nav.querySelector('.hi').setAttribute('width', W + 40);
-    links.forEach((x, n) => x.style.setProperty('--on', Math.max(0, 1 - Math.abs(n - p))));
+    at = p = Math.max(0, Math.min(ids.length - 1, p)); if (!nav.clientWidth) return;
+    const mid = i => links[i].offsetLeft + links[i].offsetWidth / 2, i = Math.floor(p), c = mid(i) + (mid(Math.min(i + 1, ids.length - 1)) - mid(i)) * (p - i), w = links[0].offsetWidth - 2 + STRETCH * Math.sin(Math.PI * (p - i));
+    pill.style.width = w + 'px'; pill.style.transform = `translateX(${c - w / 2}px)`; links.forEach((x, n) => x.style.setProperty('--on', Math.max(0, 1 - Math.abs(n - p))));
   }
   function glide(to) { cancelAnimationFrame(frame); if (calm.matches || !nav.clientWidth) return draw(to); const from = at, t0 = performance.now(), step = t => { const q = Math.min(1, Math.max(0, (t - t0) / 340)); draw(from + (to - from) * (1 - (1 - q) ** 3)); if (q < 1) frame = requestAnimationFrame(step); }; frame = requestAnimationFrame(step); }
   let index = 0;

@@ -106,13 +106,13 @@ const brandOf = e => e.ref && Store.data.foods[e.ref]?.brand;
 /* One's own foods. A copy from the built-in list keeps its number, follows the language and is found under both names. */
 const own = () => Object.entries(Store.data.foods).map(([id, f]) => { const b = base.get(id), name = b && (f.name === b.en || f.name === I18N.foods[id]) ? b.name : f.name; return { ...f, name, id, own: true, key: ' ' + fold(name) + ' ' + (b?.key || '') }; });
 const byId = id => own().find(f => f.id === id) || base.get(id);
-/* Counts how often a food was logged, for sorting. A food from the built-in list joins one's own foods the first time. Returns a function that takes it back. */
+/* Counts how often a food was logged, for sorting. A food from the built-in list joins one's own foods the first time. Returns a function that takes the count back; the food itself stays in one's own foods. */
 function tally(list, by = 1) {
   const was = new Map(); for (const e of list) {
     if (e.quick || !e.ref) continue; const f = Store.data.foods[e.ref], b = !f && by > 0 && base.get(e.ref); if (!f && !b) continue; if (!was.has(e.ref)) was.set(e.ref, f);
     saveFood(e.ref, f ? { ...f, uses: Math.max(0, (f.uses || 0) + by), ...(by > 0 ? { used: Date.now() } : {}) } : { name: b.name, per: [...b.per], ps: b.ps.map(x => [...x]), uses: 1, used: Date.now() });
   }
-  return () => { for (const [id, f] of was) { const n = Store.data.foods[id], c = list.filter(e => e.ref === id && !e.quick).length * by; if (!n) continue; const left = Math.max(0, (n.uses || 0) - c); if (!f && !left && !n.fav) { Store.del('foods', id); continue; } const { used, ...rest } = n, before = f ? f.used : used; saveFood(id, { ...rest, uses: left, ...(before ? { used: before } : {}) }); } };
+  return () => { for (const [id, f] of was) { const n = Store.data.foods[id], c = list.filter(e => e.ref === id && !e.quick).length * by; if (!n) continue; const left = Math.max(0, (n.uses || 0) - c); const { used, ...rest } = n, before = f ? f.used : used; saveFood(id, { ...rest, uses: left, ...(before ? { used: before } : {}) }); } };
 }
 /* Once: counts what is already in the diary, and adds the built-in foods logged so far to one's own. */
 function countOld() {
@@ -132,7 +132,8 @@ function recents() {
   const m = new Map(), from = E.addDays(today(), -60);
   for (const d of Object.keys(Store.data.days).filter(d => d >= from).sort()) for (const e of Object.values(day(d).entries || {})) if (e && !e.quick) { const k = e.name; m.set(k, { e, d, c: (m.get(k)?.c || 0) + 1 }); }
   const h = +now().slice(0, 2), t = today();
-  return [...m.values()].map(x => ({ ...x, s: x.c - E.diffDays(x.d, t) * .4 - Math.abs(h - +x.e.t.slice(0, 2)) * .3 })).sort((a, b) => b.s - a.s).slice(0, 25).map(x => x.e);
+  const seen = new Set([...m.values()].map(x => x.e.ref)), rest = own().filter(f => f.used && !m.has(f.name) && !seen.has(f.id)).sort((a, b) => b.used - a.used).map(f => ({ ...entryOf(f, f.ps?.length ? 1 : 100, unitsOf(f)[0]), t: now() })); // no longer in the diary, but still one's own
+  return [...m.values()].map(x => ({ ...x, s: x.c - E.diffDays(x.d, t) * .4 - Math.abs(h - +x.e.t.slice(0, 2)) * .3 })).sort((a, b) => b.s - a.s).map(x => x.e).concat(rest).slice(0, 25);
 }
 const scale = (per, g) => per.map(v => Math.round(v * g) / 100);
 function recipeCalc(r) { const t = Array(E.NUTS).fill(0); let g = 0; for (const i of r.items) { g += i.g; i.n.forEach((v, k) => t[k] += v); } const w = r.cooked || g || 100; return { per: t.map(v => Math.round(v / w * 1e4) / 100), ps: [[Math.round(w / (r.servings || 1) * 10) / 10, $t('1 serving')]], t, w }; }
@@ -297,7 +298,7 @@ const Ring = (() => {
     if (dlg.open) { paint(svg, { a: was || t, t: was || t, g }, 1); return 0; } seen = { d, t }; const more = was && Math.abs(t[0] - was[0]) > .5 && !calm.matches;
     if (from && !calm.matches) { due = 0; go({ d, a: run?.n || E.totals(day(from)), w: run?.arcs, h: run?.aim || targetOn(from), t, g, t0: performance.now(), even: true, day: true }, svg); return 0; }
     if (fresh && !calm.matches) { due = 0; go({ d, a: t.map(() => 0), t, g, t0: performance.now() + 140, even: true }, svg); return 140; }
-    const show = due && more && svg.getBoundingClientRect().top < -40, late = show && due > 1 ? 460 : 0; due = 0; if (show) setTimeout(() => { if (!dlg.open && route() === 'today') scrollTo({ top: 0, behavior: 'smooth' }); }, late); // the food log is below the ring, so the ring comes back into view first; a row that closes is seen before
+    const show = due && more && svg.getBoundingClientRect().top < -40, late = show && due > 1 ? 460 : 0; due = 0; if (show) setTimeout(() => { if (!dlg.open && route() === 'today') Snap.stop(), scrollTo({ top: 0, behavior: 'smooth' }); }, late); // the food log is below the ring, so the ring comes back into view first; a row that closes is seen before
     if (more) { const o = run?.d === d ? run : null, wait = show ? late + 420 : 120; go({ d, a: o?.n || was, w: o?.arcs || was, t, g, t0: performance.now() + (o ? 0 : wait) }, svg); return wait; }
     if (run?.d === d && Math.abs(run.t[0] - t[0]) < .5) { run.g = g; paint(svg, run, pos()); return 0; } run = null; paint(svg, { a: t, t, g }, 1); return 0;
   }
@@ -626,7 +627,7 @@ const quickBy = d => { const s = quickStep(), a = num($('#la').value) || 0; $('#
 /* args: {food, g, pi, amt, t, id (editing), recipe} */
 D.portion = a => { if (a.view) a.food = byId(a.food.id) || a.food; const f = a.food, mine = Store.data.foods[f.id], u = unitsOf(f); a.units = u; if (a.pi == null) { a.pi = f.ps?.length ? 0 : u.findIndex(x => x[1] === 'g'); a.amt = f.ps?.length ? 1 : 100; }
   const one = f.ps?.[0]?.[0], r = !a.recipe && mine?.recipe; if (a.scan) a.basis ||= '100';
-  const known = !a.recipe && (mine || base.get(f.id)), act2 = (a, l, label, c = '') => `<button type="button" class="${c}" data-a="${a}"${known ? ` data-id="${esc(f.id)}"` : ''} aria-label="${label}">${l}</button>`;
+  const known = !a.recipe && (mine || base.get(f.id)), act2 = (a, l, label, c = '') => `<button type="button" class="${c}" data-a="${a}"${known ? ` data-id="${esc(f.id)}"` : ''} aria-label="${label}"${a === 'delfood' ? ` aria-disabled="${!!mine.fav}"` : ''}>${l}</button>`;
   const tools = (known ? act2(r ? 'recipe' : 'food', $t('Edit'), r ? $t('Edit recipe') : $t('Edit food')) + act2('share', $t('Share'), r ? $t('Share recipe') : $t('Share food')) : '') + (a.id ? act2('delentry', $t('Delete'), $t('Delete entry'), 'del') : known && mine ? act2('delfood', $t('Delete'), r ? $t('Delete recipe') : $t('Delete food'), 'del') : '');
   return '<i class="sky"><i></i></i>' + bare(known ? star({ fav: mine?.fav, id: f.id }) : '', `<h2 id="dlgt">${named(f.name, f.brand || brandOf({ ref: f.id }))}</h2>`) + `<form id="pf" class="db">${a.scan ? `<div id="nf"></div>${one && one !== 100 ? basis(a.basis, one) : ''}` : '<div id="lv"></div>'}
 <div class="f3${a.recipe ? ' f2' : ''}"><label><span>${$t('Amount')}</span><input id="amt" ${CALC} value="${I(a.amt)}"></label><label><span>${$t('Unit')}</span><select id="unit">${unitOpts(u, a.pi)}</select></label>${a.recipe ? '' : `<label><span>${$t('Time')}</span><input type="time" id="ptime" value="${esc(a.t || now())}"></label>`}</div>${a.scan ? '<div id="lv" class="panel"></div>' : ''}
@@ -674,7 +675,7 @@ function listRows() {
 function refresh() {
   const { name, args } = st.dlg || {}; if (name === 'list') { const id = document.activeElement?.closest?.('#lres [data-id]')?.dataset.id; listRows(); if (id) $(`#lres .star[data-id="${id}"]`)?.focus({ preventScroll: true }); }
   if (name === 'add') results();
-  if (name === 'portion') { const f = Store.data.foods[args.food.id], b = $('#dlg .star'); if (b) { b.setAttribute('aria-pressed', !!f?.fav); b.setAttribute('aria-label', f?.fav ? $t('Remove from favorites') : $t('Add to favorites')); } }
+  if (name === 'portion') { const f = Store.data.foods[args.food.id], b = $('#dlg .star'); if (b) { b.setAttribute('aria-pressed', !!f?.fav); b.setAttribute('aria-label', f?.fav ? $t('Remove from favorites') : $t('Add to favorites')); } $('#dlg [data-a=delfood]')?.setAttribute('aria-disabled', !!f?.fav); }
 }
 D.goal = () => head($t('Goal and style')) + goalForm(P());
 D.past = () => head($t('Past check-ins')) + `<div class="db"><table><thead><tr><th>${$t('Date')}</th><th>${$t('Weight')}</th><th>${$t('Spent')}</th><th>${$t('Target')}</th></tr></thead><tbody>${programs().slice().reverse().map(x => `<tr><td>${fmt(x.date)}</td><td>${N1(kg2(x.weight))}</td><td>${N0(x.tdee)}</td><td>${N0(avgOf(x.week))}</td></tr>`).join('')}</tbody></table></div>`;
@@ -804,7 +805,8 @@ function readBackup(text) {
 function takeOut(id, d, see) { const e = day(d)?.entries[id]; if (!e) return; if (see) Ring.due(2); Store.patchDay(d, { entries: { [id]: null } }); const back = tally([e], -1); toast($t`Deleted ${e.name}`, () => { if (see) Ring.due(2); Store.patchDay(d, { entries: { [id]: e } }); back(); }); }
 const del = a => { leave(true); takeOut(a.id, a.date, true); };
 const logToday = e => addEntries([e], today(), $t`${e.name} added to today’s food log`);
-function delFood(id) { const f = Store.data.foods[id]; gentle(() => { Store.del('foods', id); refresh(); }); toast($t`Deleted ${f.name}. Logged entries stay.`, () => gentle(() => { saveFood(id, f); refresh(); })); }
+const locked = id => !!Store.data.foods[id]?.fav, keepFav = () => toast($t('Favorites cannot be deleted. Remove the star first.'));
+function delFood(id) { const f = Store.data.foods[id]; if (locked(id)) return keepFav(); gentle(() => { Store.del('foods', id); refresh(); }); toast($t`Deleted ${f.name}. Logged entries stay.`, () => gentle(() => { saveFood(id, f); refresh(); })); }
 /* The star jumps up and throws off sparks. Taking it back is quieter. */
 function pop(b, on) {
   if (calm.matches) return; const svg = b.querySelector('svg');
@@ -827,7 +829,7 @@ const act = {
   less: () => quickBy(-1), plus: () => quickBy(1),
   view: b => { Grow.from(b); open('portion', { food: { id: b.dataset.id }, view: true }); },
   fav: b => { const id = b.dataset.id, b0 = base.get(id), was = Store.data.foods[id] || { name: b0.name, per: [...b0.per], ps: b0.ps.map(x => [...x]) }, { fav, ...f } = was;
-    if (fav && b0 && !f.uses && !f.brand && String(f.per) === String(b0.per)) Store.del('foods', id); else saveFood(id, fav ? f : { ...f, fav: true }); // a food from the built-in list was only here for its star
+    if (fav && b0 && !f.uses && !f.used && !f.brand && String(f.per) === String(b0.per)) Store.del('foods', id); else saveFood(id, fav ? f : { ...f, fav: true }); // a food from the built-in list was only here for its star
     refresh(); const el = (dlg.open ? dlg : view).querySelector(`.star[data-id="${CSS.escape(id)}"]`); if (el) pop(el, !fav); }, rmfood: b => delFood(b.dataset.id), rmentry: b => takeOut(b.dataset.id, st.date), sortdir: () => { const [by, dir] = sortOf(st.dlg.args.k); setSort(by, -dir); $('#sbar [data-a=sortdir]').focus({ preventScroll: true }); },
   listfav: b => { const a = st.dlg.args; a.fav = !a.fav; b.setAttribute('aria-pressed', a.fav); listRows(); }, togfav,
   friends: () => open('friends'), privacy: () => { if ($('#fname')) st.dlg.args.fname = $('#fname').value; open('privacy'); },
@@ -842,7 +844,7 @@ const act = {
   flip: () => Ring.flip(),
   scan, camera, seen: b => { Store.set('me', 'prefs', { ...prefs(), seen: b.dataset.d }); render(true); },
   braveok: () => { Store.set('me', 'brave', { ok: today() }); render(true); },
-  goto: b => { const low = b.closest('.wk'); st.date = b.dataset.d; render(true); if (low) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); }, nav: b => goTab(b.dataset.v), add: () => open('add'), copy: () => open('copy'), manual: () => open('manual'),
+  goto: b => { const low = b.closest('.wk'); st.date = b.dataset.d; render(true); if (low) Snap.stop(), scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); }, nav: b => goTab(b.dataset.v), add: () => open('add'), copy: () => open('copy'), manual: () => open('manual'),
   undo: () => { returning = true; try { undoFn?.(); } finally { returning = false; } undoFn = null; $('#toast').className = ''; },
   tab: b => open('add', { ...st.dlg.args, tab: b.dataset.t }),
   back: goBack, askkeep: () => ask.close(), askdrop: () => { ask.close(); if (!then) return leave(); st.dlg.args.dirty = false; exit(then); }, asksave: () => { const a = st.dlg.args, go = then; a.all = true; ask.close(); dlg.querySelector('form').requestSubmit(); if (go && st.dlg?.args !== a) exit(go); }, screen: b => open(b.dataset.n, b.dataset.k ? { k: b.dataset.k } : {}),
@@ -853,7 +855,7 @@ const act = {
   delentry: () => del(st.dlg.args),
   docopy: b => { const l = Object.values(day(b.dataset.d).entries).filter(Boolean).map(({ at, ...e }) => ({ ...e, n: [...e.n] })); close(); addEntries(l); },
   food: b => open('food', { id: b.dataset.id, name: b.dataset.name, back: st.dlg?.name === 'add', recipe: b.dataset.id ? undefined : st.dlg?.args.recipe }), recipe: b => open('recipe', { id: b.dataset.id }), list: b => open('list', { k: b.dataset.k, fav: st.fav[b.dataset.k] }),
-  delfood: () => { const { id } = st.dlg.args.food; leave(true); delFood(id); },
+  delfood: () => { const { id } = st.dlg.args.food; if (locked(id)) return keepFav(); leave(true); delFood(id); },
   additem: () => { readR(); open('add', { recipe: st.dlg.args }); }, rmitem: b => { const a = st.dlg.args, i = +b.dataset.i, el = b.closest('.rowx'), p = Fold.pose(el), [x] = readR().items.splice(i, 1), again = () => { const y = dlg.scrollTop; open('recipe', a); dlg.scrollTop = y; return $('#ri'); }; a.dirty = true; const box = again(); if (!calm.matches) { box.insertBefore(el, box.children[i] || null); Fold.shut(el, p); }
     toast($t`Deleted ${x.name}`, () => { const on = st.dlg?.args === a; if (on) readR(); a.r.items.splice(Math.min(i, a.r.items.length), 0, x); if (on) Fold.grow(again().querySelectorAll('.rowx')[Math.min(i, a.r.items.length - 1)]); }, a); },
   apply: () => { const l = last(); saveProgram(P(), l.trend, l.tdee); toast($t('Targets updated')); },
@@ -918,6 +920,40 @@ document.addEventListener('change', e => { const t = e.target;
   if (t.name === 'unit' && !P() && $('#kgl')) { $('#kgl').textContent = $t`Current weight, ${t.value}`; $('#target').previousElementSibling.textContent = $t`Target weight, ${t.value} (optional)`; }
   if (t.id === 'restore' && t.files[0]) { pickRestore(t.files[0]); t.value = ''; } if (t.id === 'cimg' && t.files[0]) codePhoto(t.files[0]); });
 
+/* ---------- scrolling a tab: letting go moves on to the next section, or springs back ----------
+   The finger moves the page itself, so the end of the gesture is certain and nothing competes with the browser's own momentum. A section comes to rest with its top at LINE of the screen height. A section taller than the screen scrolls freely inside: nothing is ever skipped unseen. */
+const Snap = (() => {
+  const LINE = .12, NEAR = 32, FLICK = .16, HARD = 2.2, GLIDE_MS = 325, root = document.documentElement; let g = null, raf = 0, goal = null, shift = 0, set = 0;
+  const high = () => root.clientHeight, end = () => Math.max(0, root.scrollHeight - high()), narrow = matchMedia('(max-width:759px)');
+  const able = () => narrow.matches && !dlg.open && !ask.open && !Menu.on() && !$('#nav').hidden && !root.matches('.padon,.kbon') && !!view.querySelector('.card,.sec') && end() > 8;
+  function points() { const m = end(), l = [0]; for (const el of view.querySelectorAll('.card,.sec')) { const y = Math.round(el.getBoundingClientRect().top - shift + scrollY - LINE * high()); if (y - l.at(-1) > 64 && y < m) l.push(y); } while (l.length > 1 && m - l.at(-1) < 64) l.pop(); l.push(m); return l; }
+  /* Beyond the first and the last line the page gives way a little instead of scrolling. */
+  function put(y) { const m = end(), over = Math.min(0, y) + Math.max(0, y - m); shift = -over * .35; view.style.translate = over ? `0 ${shift}px` : ''; scrollTo(0, Math.max(0, Math.min(m, y))); set = scrollY; }
+  function stop() { cancelAnimationFrame(raf); raf = 0; goal = null; g = null; if (shift) { shift = 0; view.style.translate = ''; } }
+  function run(step) { let last = performance.now(); const f = now => { if (Math.abs(scrollY - set) > 3 || !able()) return stop(); const dt = Math.min(34, Math.max(1, now - last)); last = now; if (step(dt)) raf = requestAnimationFrame(f); else stop(); }; cancelAnimationFrame(raf); set = scrollY; raf = requestAnimationFrame(f); }
+  /* soft: the way back after too short a swipe, with a visible bounce. */
+  function spring(y, v, to, soft) { goal = to; if (calm.matches) { put(to); return stop(); } const w = soft ? .017 : .0115, z = soft ? .33 : 1; const top = soft ? .5 : w * Math.abs(to - y) * 1.5 + .3; v = Math.max(-top, Math.min(top, v)); /* a hard flick must not carry the page far past its goal */ run(dt => { for (let i = 0; i < dt; i += 2) { v += (-w * w * (y - to) - 2 * z * w * v) * 2; y += v * 2; } if (Math.abs(y - to) < .4 && Math.abs(v) < .02) { put(to); return false; } put(y); return true; }); }
+  function coast(y, v) { goal = Math.max(0, Math.min(end(), y + v * GLIDE_MS)); if (calm.matches || Math.abs(v) < .03) return stop(); run(dt => { const k = Math.exp(-dt / GLIDE_MS); y += v * GLIDE_MS * (1 - k); v *= k; put(Math.max(0, Math.min(end(), y))); return Math.abs(v) > .02 && y > 0 && y < end(); }); }
+  /* pull: how far the finger went, from: where the page rested, held: it was still on its way there. */
+  function release(y, v, from, pull, held) {
+    const P = points(), fast = Math.abs(v) > FLICK, room = high() - 40, rest = P.some(p => Math.abs(p - from) < 3); if (y < 0 || y > end()) return spring(y, v, y < 0 ? 0 : end());
+    if (!fast && Math.abs(pull) < NEAR) return rest ? spring(y, v, from, true) : stop();
+    const dir = Math.sign(fast ? v : pull), start = held && (from - y) * dir > 0 ? from : y, l = dir > 0 ? P : [...P].reverse(), i = l.findIndex(p => (p - start) * dir > 1); if (i < 0) return spring(y, v, l.at(-1)); let q = l[i]; const p = l[i - 1]; if (start !== y && Math.abs(q - start) > room) return spring(y, v, start);
+    if (!fast && p != null && Math.abs(p - from) > 3 && (p - from) * dir > 0 && Math.abs(y - p) < .15 * high()) return spring(y, v, p, true); // just past a section
+    const aim = y + v * GLIDE_MS; if (Math.abs(q - y) > room && Math.abs(q - from) > room && (q - aim) * dir > .25 * high()) return coast(y, v);
+    if (Math.abs(v) > HARD) for (let k = i + 1; k < l.length && (aim - l[k]) * dir > 0 && Math.abs(l[k] - l[k - 1]) <= room; k++) q = l[k]; spring(y, v, q);
+  }
+  view.addEventListener('touchstart', e => { const t = e.touches[0], held = goal, y = scrollY - shift / .35; if (g?.on) { stop(); return; } if (e.touches.length > 1 || !able()) { g = null; return; } cancelAnimationFrame(raf); raf = 0; g = { x: t.clientX, y: t.clientY, y0: t.clientY, top: y, from: held ?? scrollY, held: held != null, at: y, on: false, log: [] }; }, { passive: true });
+  view.addEventListener('touchmove', e => {
+    if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+    if (!g.on) { const a = Math.abs(dx), b = Math.abs(dy); if (e.touches.length > 1 || a >= 5 && a >= 1.4 * b) return drop(); if (Math.max(a, b) < 5) return; if (b < a) { if (e.cancelable) e.preventDefault(); return; } if (!e.cancelable || !g.held && (dy > 0 ? g.top <= 0 : g.top >= end() - 1)) { g = null; return; } g.on = true; g.y = t.clientY; } // pulling beyond an end is left to the browser
+    if (e.cancelable) e.preventDefault(); g.log.push([e.timeStamp, t.clientY]); while (g.log.length > 2 && e.timeStamp - g.log[0][0] > 90) g.log.shift(); put(g.at = g.top + g.y - t.clientY);
+  }, { passive: false });
+  const drop = () => { const { held, from, top } = g; g = null; if (held) spring(top, 0, from); };
+  view.addEventListener('touchend', e => { if (!g) return; if (!g.on) { if (g.held && e.cancelable) e.preventDefault(); return drop(); } if (e.cancelable) e.preventDefault(); const { log, at, from, held, y0: down } = g, [t0, y0] = log[0], [t1, y1] = log.at(-1), v = e.timeStamp - t1 > 70 || t1 - t0 < 4 ? 0 : Math.max(-6, Math.min(6, (y0 - y1) / (t1 - t0))); g = null; release(at, v, from, down - y1, held); });
+  view.addEventListener('touchcancel', () => { if (!g) return; const { on, at, from, held } = g; if (on) { g = null; release(at, 0, from, at - from, held); } else drop(); });
+  return { busy: () => !!g?.on, stop };
+})();
 /* ---------- swiping a food: far enough to the right logs it, to the left uncovers delete ---------- */
 const EDGE = 22; // a touch this close to the left edge means Back
 const Rows = (() => {
@@ -928,16 +964,16 @@ const Rows = (() => {
   const shut = () => { if (open) settle(open.el, 0); };
   document.addEventListener('touchstart', e => {
     g = null; eat = 0; const t = e.touches[0], el = e.target.closest?.('.it'), below = e.target.closest?.('.un'); if (open && !open.el.isConnected) open = null; if (e.touches.length > 1 || t.clientX <= EDGE) return;
-    const base = open?.el === el ? open?.x || 0 : 0; if (open && !below) eat = e.timeStamp; if (open && open.el !== el) shut(); if (el) g = { el, base, x: t.clientX, y: t.clientY, dx: 0, v: 0, lx: t.clientX, lt: e.timeStamp, on: false };
+    const base = open?.el === el ? open?.x || 0 : 0; if (open && !below) eat = e.timeStamp; if (open && open.el !== el) shut(); if (el) g = { el, base, fav: !!el.querySelector('.star[aria-pressed=true]'), x: t.clientX, y: t.clientY, dx: 0, v: 0, lx: t.clientX, lt: e.timeStamp, on: false };
   }, { passive: true });
   document.addEventListener('touchmove', e => {
     if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y; if (e.touches.length > 1) return end();
-    if (!g.on) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { g = null; return; } if (Math.abs(dx) < 12 || Math.abs(dx) < 1.4 * Math.abs(dy)) return; g.on = true; g.x += Math.sign(dx) * 12; }
-    if (e.cancelable) e.preventDefault(); let x = g.base + t.clientX - g.x; if (g.base < 0) x = Math.min(0, x); if (x > LEFT) x = LEFT + (x - LEFT) * .25; if (x < -RIGHT) x = -RIGHT + (x + RIGHT) * .25;
-    const dt = e.timeStamp - g.lt; if (dt > 0) { g.v = (t.clientX - g.lx) / dt; g.lx = t.clientX; g.lt = e.timeStamp; } g.dx = x; g.el.classList.toggle('arm', x >= FAR); put(g.el, x);
+    if (!g.on) { if (Snap.busy() || Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { g = null; return; } if (Math.abs(dx) < 12 || Math.abs(dx) < 1.4 * Math.abs(dy)) return; g.on = true; g.x += Math.sign(dx) * 12; }
+    if (e.cancelable) e.preventDefault(); let x = g.base + t.clientX - g.x; if (g.base < 0) x = Math.min(0, x); if (x > LEFT) x = LEFT + (x - LEFT) * .25; if (x < 0 && g.fav) x *= .3; if (x < -RIGHT) x = -RIGHT + (x + RIGHT) * .25;
+    const dt = e.timeStamp - g.lt; if (dt > 0) { g.v = (t.clientX - g.lx) / dt; g.lx = t.clientX; g.lt = e.timeStamp; } g.dx = x; g.el.classList.toggle('arm', x >= FAR); put(g.el, x); if (g.fav) g.el.classList.remove('sr'); // a favorite only gives way a little
   }, { passive: false });
   function end() {
-    if (!g) return; const { el, base, on, dx, v } = g; g = null; if (!on) return;
+    if (!g) return; const { el, base, on, dx, v, fav } = g; g = null; if (!on) return; if (fav && dx <= 0) { settle(el, 0); if (dx < -14) keepFav(); return; }
     if (dx > 0) { settle(el, 0); if (dx >= FAR) setTimeout(() => { const b = el.querySelector('.ent'); if (el.isConnected) quickLog(b.dataset.id, b.dataset.a === 'edit' && day(st.date)?.entries[b.dataset.id]); }, calm.matches ? 0 : 160); return; } // the row slides back, then the question comes up
     const out = -v, share = -dx / RIGHT; settle(el, dx && (out > .4 || out > -.4 && share > (base ? .7 : .45)) ? -RIGHT : 0);
   }
@@ -978,7 +1014,7 @@ const Tabs = (() => {
   const nearest = x => { const b = links.map(a => { const q = a.getBoundingClientRect(); return q.left + q.width / 2; }); let i = 0; while (i < b.length - 1 && x > b[i + 1]) i++; return i === b.length - 1 ? i : i + Math.max(0, Math.min(1, (x - b[i]) / (b[i + 1] - b[i]))); };
   const move = e => {
     if (!g) return; if (e.touches.length > 1) return cancel(); const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-    if (!g.on) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { g = null; return; } if (Math.abs(dx) < 12 || Math.abs(dx) < 1.4 * Math.abs(dy)) return; if (g.chart && e.timeStamp - g.t > 140) { g = null; return; } g.on = true; cancelAnimationFrame(frame); }
+    if (!g.on) { if (Snap.busy() || Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { g = null; return; } if (Math.abs(dx) < 12 || Math.abs(dx) < 1.4 * Math.abs(dy)) return; if (g.chart && e.timeStamp - g.t > 140) { g = null; return; } g.on = true; cancelAnimationFrame(frame); }
     if (e.cancelable) e.preventDefault(); if (g.bar) { g.p = nearest(t.clientX); return draw(g.p); }
     let q = -dx / innerWidth; if (index + Math.sign(q) < 0 || index + Math.sign(q) >= ids.length) q = 0; // the first and the last tab are the ends
     g.d = q; g.v = -dx / Math.max(1, e.timeStamp - g.t); draw(index + Math.max(-1, Math.min(1, q * 1.4))); shift(q);
@@ -1017,7 +1053,7 @@ const Tabs = (() => {
   view.addEventListener('touchstart', e => { const t = e.touches[0]; if (g?.on) stop(); g = null; if (e.touches.length > 1 || dlg.open || t.clientX <= EDGE || editing() || formOpen() || !onPlate(e.target)) return; g = { x: t.clientX, y: t.clientY, t: e.timeStamp, on: false, dx: 0, off: 0 }; }, { passive: true });
   view.addEventListener('touchmove', e => {
     if (!g) return; if (e.touches.length > 1) return stop(); const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-    if (!g.on) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { g = null; return; } if (Math.abs(dx) < 12 || Math.abs(dx) < 1.4 * Math.abs(dy)) return; g.on = true; g.x += Math.sign(dx) * 12; return e.cancelable && e.preventDefault(); }
+    if (!g.on) { if (Snap.busy() || Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { g = null; return; } if (Math.abs(dx) < 12 || Math.abs(dx) < 1.4 * Math.abs(dy)) return; g.on = true; g.x += Math.sign(dx) * 12; return e.cancelable && e.preventDefault(); }
     if (e.cancelable) e.preventDefault(); const to = E.addDays(st.date, dx < 0 ? 1 : -1), free = to >= SINCE && to <= today(), far = free ? 84 : 20; g.dx = dx; g.v = dx / Math.max(1, e.timeStamp - g.t); g.to = free && (Math.abs(dx) > 52 || Math.abs(dx) > 18 && Math.abs(g.v) > .28) ? to : ''; put(g.off = Math.sign(dx) * far * (1 - Math.exp(-Math.abs(dx) / (free ? 130 : 90))));
   }, { passive: false });
   view.addEventListener('touchend', e => { if (!g?.on) { g = null; return; } if (e.cancelable) e.preventDefault(); const { to, off } = g; if (!to) return stop(); g = null; put(0); st.date = to; render(true); home([$('#view .plb')], off); });
@@ -1051,7 +1087,7 @@ function render(force) {
   const setup = !P() || !programs().length, r = setup ? 'setup' : route(), y = scrollY, f = document.activeElement?.closest?.('#view [data-a]'), key = f && `#view [data-a="${f.dataset.a}"]${['d', 'id', 'n', 'k'].map(k => f.dataset[k] ? `[data-${k}="${f.dataset[k]}"]` : '').join('')}`;
   $('#nav').hidden = setup; document.querySelectorAll('nav a').forEach(a => a.hash.slice(1) === r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (!setup) Tabs.show(r, shown && shown !== 'setup' && shown !== r);
   if (setup && shown === 'setup' && !force) return;
-  const menu = Menu.on(), same = r === shown, fresh = r === 'today' && !same && !dlg.open, was = shownDay, held = !same || setup || dlg.open ? null : r === 'foods' ? Flow(view) : r === 'today' && was === st.date ? Fold.log() : null; view.innerHTML = setup ? vSetup() : V[r](); if (r === 'trends') drawTrends(); if (r !== shown) scrollTo(0, 0); else scrollTo(0, y); shown = r; shownDay = st.date; held?.after(); const from = same && r === 'today' && was !== st.date && !dlg.open ? was : ''; if (from) turnDay(from); if (menu) same ? Menu.flip() : watchBack(); if (!setup) { Ring.icon(); const wait = Ring.grow(fresh, from); if (!dlg.open) counts(wait, fresh); Ring.bars(); } Sky.page(); Sky.bar(); if (key) $(key)?.focus({ preventScroll: true }); snap();
+  if (r !== shown) Snap.stop(); const menu = Menu.on(), same = r === shown, fresh = r === 'today' && !same && !dlg.open, was = shownDay, held = !same || setup || dlg.open ? null : r === 'foods' ? Flow(view) : r === 'today' && was === st.date ? Fold.log() : null; view.innerHTML = setup ? vSetup() : V[r](); if (r === 'trends') drawTrends(); if (r !== shown) scrollTo(0, 0); else scrollTo(0, y); shown = r; shownDay = st.date; held?.after(); const from = same && r === 'today' && was !== st.date && !dlg.open ? was : ''; if (from) turnDay(from); if (menu) same ? Menu.flip() : watchBack(); if (!setup) { Ring.icon(); const wait = Ring.grow(fresh, from); if (!dlg.open) counts(wait, fresh); Ring.bars(); } Sky.page(); Sky.bar(); if (key) $(key)?.focus({ preventScroll: true }); snap();
 }
 view.addEventListener('input', e => { const f = e.target.closest('#gform,#sform'); if (f) f.dataset.touched = 1; });
 document.addEventListener('focusout', () => setTimeout(() => dirty && render()));

@@ -173,5 +173,4 @@ button:not(.ent,.seg *,.wk *,#pad *){transition:scale .5s linear(0,.42 9%,.86 18
 @media(max-width:359px){.f3:not(.f2){grid-template-columns:1fr 1.6fr}.f3:not(.f2) label:last-child{grid-column:1/-1}}
 @media(max-width:759px){.hero{gap:14px}.hero .side{gap:18px}.plb{width:min(100%,360px,45vh)}}
 @media(min-width:760px){.panel{padding:24px}.nt{padding-block:10px}}
-/* On the phone a scroll comes to rest at the next section, whose top then stands in the upper middle of the screen. The food log can be taller than the screen, so its heading and each of its cards are such places. */
-@media(max-width:759px){html{scroll-snap-type:y proximity;scroll-padding-top:22svh}html:is(.padon,.kbon),html:has(#nav[hidden]){scroll-snap-type:none}#view>.band:first-child,#view .card:not(.log),#view .log h2,#view .slot,#view .sec{scroll-snap-align:start}#view .log h2{scroll-margin-top:24px}#end{display:block;height:1px;margin-top:-1px;scroll-snap-align:end;scroll-margin-bottom:300px}}
+[data-a=delfood][aria-disabled=true]{opacity:.45}
